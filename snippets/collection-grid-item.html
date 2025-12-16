@@ -1,0 +1,45 @@
+{{#if collection.empty?}}
+    {{ assign 'collection_image_url' '' }}
+{{else}}
+    {{#if block.settings.image}}
+        {{ assign 'collection_image_url' block.settings.image }}
+    {{else if collection.image}}
+        {{ assign 'collection_image_url' collection.image }}
+    {{else if collection.products.first}}
+        {{ assign 'collection_image_url' collection.products.first.featured_image }}
+    {{/if}}
+{{/if}}
+
+{{#unless collection.empty?}}
+<a href="{{ collection.url }}" class="collection-list__link">
+{{/unless}}
+    <div class="collection-list__item"{{#unless collection.empty?}} style="background-image: url('{{ img_url collection_image_url '1x1' }}')"{{/unless}}>
+        {{#if collection_image_url}}
+            <img
+                class="collection-list__bg"
+                src="{{ img_url collection_image_url '300x' }}"
+                srcset="{{ snippet 'bgset' image=collection_image_url }}"
+                sizes="{{ sizes }}"
+                width="300"
+                height="{{ round (divided_by 300 collection_image_url.aspect_ratio) }}"
+                alt="{{ collection_image_url.alt }}"
+                loading="lazy"
+            />
+        {{else}}
+            {{#capture "current"}}{{/capture}}
+            {{ placeholder_svg_tag (append 'collection-' current) 'collection-list__bg placeholder-svg' }}
+        {{/if}}
+        <div class="collection-list__overlay u-bg-overlay"></div>
+        <div class="collection-list__title u-flex u-flex--middle u-flex--center{{#if settings.type_header_underline}} collection-list__title--border{{/if}}">
+            <h3 class="collection-list__title-text h2">
+                {{#if collection.empty?}}
+                    {{ t 'homepage.onboarding.collection_title' }}
+                {{else}}
+                    {{ collection.title }}
+                {{/if}}
+            </h3>
+        </div>
+    </div>
+{{#unless collection.empty?}}
+</a>
+{{/unless}}

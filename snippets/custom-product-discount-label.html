@@ -1,0 +1,30 @@
+{{ assign 'discountLabel' '' }}
+{{#for product.metafields.juicefly_custom_discount as |field|}}
+		{{ assign 'metaKey' first field }}
+		{{#if metaKey == 'discount_text'}}
+			{{ assign 'discountLabel' last field }}
+		{{/if}}
+{{/for}}
+
+{{#if discountLabel != ''}}
+<style>
+#juice-product-discount-label {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid rgba(33, 33, 33, 0.2);
+}
+
+#juice-product-discount-label ul {
+	list-style: none;
+	margin: 0;
+}
+</style>
+<div id="juice-product-discount-label">
+	<span>BUY AT DISCOUNTED PRICES</span>
+	{{ metafield_tag discountLabel }}
+</div>
+{{/if}}

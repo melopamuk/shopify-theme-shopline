@@ -1,0 +1,464 @@
+
+{{ assign 'flair_output' "" }}
+{{ assign 'flair_config' shop.metafields["flair-app"].config }}
+{{ assign 'flair_layout_config' blank }}
+{{ assign 'flair_layout_default' blank }}
+{{#if flair_page_type == blank}}
+{{ assign 'flair_page_type' request.page_type }}
+{{/if}}
+{{#for flair_config.badge_layouts as |bp|}}
+{{#if bp.is_default}}
+{{ assign 'flair_layout_default' bp }}
+{{/if}}
+{{#if flair_layout}}
+{{ assign '_flair_a' downcase flair_layout }}
+{{ assign '_flair_b' downcase bp.name }}
+{{#if _flair_a == _flair_b}}
+{{ assign 'flair_layout_config' bp }}
+{{else}}
+{{/if}}
+{{else if bp.page_types contains flair_page_type}}
+{{ assign 'flair_layout_config' bp }}
+{{/if}}
+{{/for}}
+{{#if flair_layout_config == blank}}
+{{ assign 'flair_layout_config' flair_layout_default }}
+{{/if}}
+{{#if flair_layout_config == blank}}
+{{ assign 'flair_layout_badge_max' 1 }}
+{{ assign 'flair_variant_setting' "none" }}
+{{ assign 'flair_layout_css' "line-height: 0;margin: 10px 0;" }}
+{{else}}
+{{ assign 'flair_layout_badge_max' default flair_layout_config.badge_max 1 }}
+{{ assign 'flair_variant_setting' flair_layout_config.variant_setting }}
+{{ assign 'flair_layout_css' flair_layout_config.layout_css }}
+{{/if}}
+{{#if flair_variant_setting == "none"}}
+{{ assign 'flair_variant' blank }}
+{{/if}}
+{{#if flair_variant == blank}}
+{{ assign 'flair_variant' product.selected_or_first_available_variant }}
+{{ assign 'flair_variant' product.selected_variant }}
+{{#if flair_variant == blank}}
+{{ assign 'flair_variant' product.variants.first }}
+{{/if}}
+{{ assign 'flair_variant' product.selected_variant }}
+{{/if}}
+{{ assign 'flair_badge_count' 0 }}
+{{ assign 'flair_collection_id_string' append (prepend (join (map product.collections "id") "|") "|") "|" }}
+{{ assign 'flair_customer_tag_string' downcase (append (prepend (join customer.tags "|") "|") "|") }}
+{{ assign 'flair_product_tag_string' downcase (append (prepend (join product.tags "|") "|") "|") }}
+{{ assign 'flair_inventory_total' 0 }}
+{{ assign 'flair_inventory_can_sell_out' true }}
+{{ assign 'flair_price_min' product.price_min }}
+{{ assign 'flair_price_max' product.price_max }}
+{{ assign 'flair_sale_amount_min' 0 }}
+{{ assign 'flair_sale_amount_max' 0 }}
+{{ assign 'flair_sale_percent_min' 0 }}
+{{ assign 'flair_sale_percent_max' 0 }}
+{{#if flair_variant == blank}}
+{{#for product.variants as |v|}}
+{{#if v.inventory_management}}
+{{#if v.inventory_policy == "continue"}}
+{{ assign 'flair_inventory_can_sell_out' false }}
+{{/if}}
+{{else}}
+{{ assign 'flair_inventory_can_sell_out' false }}
+{{/if}}
+{{#if v.inventory_quantity > 0}}
+{{ assign 'flair_inventory_total' plus flair_inventory_total v.inventory_quantity }}
+{{/if}}
+{{#if v.price and v.compare_at_price}}
+{{ assign 'flair_sale_amount' minus v.compare_at_price v.price }}
+{{#if flair_sale_amount > 0}}
+{{ assign 'flair_sale_percent' divided_by (times flair_sale_amount 100.0) v.compare_at_price }}
+{{#if flair_sale_amount_min == 0 or flair_sale_amount < flair_sale_amount_min}}
+{{ assign 'flair_sale_amount_min' flair_sale_amount }}
+{{/if}}
+{{#if flair_sale_amount_max == 0 or flair_sale_amount > flair_sale_amount_max}}
+{{ assign 'flair_sale_amount_max' flair_sale_amount }}
+{{/if}}
+{{#if flair_sale_percent_min == 0 or flair_sale_percent < flair_sale_percent_min}}
+{{ assign 'flair_sale_percent_min' round flair_sale_percent 2 }}
+{{/if}}
+{{#if flair_sale_percent_max == 0 or flair_sale_percent > flair_sale_percent_max}}
+{{ assign 'flair_sale_percent_max' round flair_sale_percent 2 }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{/for}}
+{{else}}
+{{#if flair_variant.inventory_management}}
+{{#if flair_variant.inventory_policy == "continue"}}
+{{ assign 'flair_inventory_can_sell_out' false }}
+{{/if}}
+{{else}}
+{{ assign 'flair_inventory_can_sell_out' false }}
+{{/if}}
+{{ assign 'flair_inventory_total' flair_variant.inventory_quantity }}
+{{#if flair_inventory_total < 0}}
+{{ assign 'flair_inventory_total' 0 }}
+{{/if}}
+{{ assign 'flair_price_min' flair_variant.price }}
+{{ assign 'flair_price_max' flair_variant.price }}
+{{#if flair_variant.price and flair_variant.compare_at_price}}
+{{ assign 'flair_sale_amount' minus flair_variant.compare_at_price flair_variant.price }}
+{{#if flair_sale_amount > 0}}
+{{ assign 'flair_sale_percent' divided_by (times flair_sale_amount 100.0) flair_variant.compare_at_price }}
+{{#if flair_sale_amount_min == 0 or flair_sale_amount < flair_sale_amount_min}}
+{{ assign 'flair_sale_amount_min' flair_sale_amount }}
+{{/if}}
+{{#if flair_sale_amount_max == 0 or flair_sale_amount > flair_sale_amount_max}}
+{{ assign 'flair_sale_amount_max' flair_sale_amount }}
+{{/if}}
+{{#if flair_sale_percent_min == 0 or flair_sale_percent < flair_sale_percent_min}}
+{{ assign 'flair_sale_percent_min' round flair_sale_percent 2 }}
+{{/if}}
+{{#if flair_sale_percent_max == 0 or flair_sale_percent > flair_sale_percent_max}}
+{{ assign 'flair_sale_percent_max' round flair_sale_percent 2 }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{/if}}
+{{ assign 'flair_mfs' shop.metafields["flair-badges"] }}
+{{#for flair_config.badge_metafield_keys as |flair_mf_key|}}
+{{#for flair_mfs[flair_mf_key] as |flair_badge|}}
+{{#if flair_badge_count >= flair_layout_badge_max}}
+{{/if}}
+{{#if flair_layout_config.is_filtered}}
+{{/if}}
+{{#if flair_badge.status == "scheduled"}}
+{{ assign 'flair_now_seconds' plus (date "now" "%s") 0 }}
+{{ assign 'flair_is_published' false }}
+{{ assign 'flair_publish_seconds' plus flair_badge.published_at_epoch 0 }}
+{{ assign 'flair_unpublish_seconds' plus flair_badge.unpublished_at_epoch 0 }}
+{{#if flair_publish_seconds == 0 or flair_now_seconds >= flair_publish_seconds}}
+{{#if flair_unpublish_seconds == 0 or flair_now_seconds < flair_unpublish_seconds}}
+{{ assign 'flair_is_published' true }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{ assign 'flair_all_rule_results' "" }}
+{{#for flair_badge.rules as |flair_rule|}}
+{{ assign 'flair_rule_result' false }}
+{{ assign '_flair_rule_ids' map flair_rule.collections "id" }}
+{{#for _flair_rule_ids as |_rule_id|}}
+{{ assign '_collection_id_s' append collection.id "" }}
+{{ assign '_rule_id_s' append _rule_id "" }}
+{{#if _collection_id_s == _rule_id_s}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_rule_id_match' append (prepend _rule_id "|") "|" }}
+{{#if flair_collection_id_string contains _rule_id_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{else}}
+{{ assign '_collection_id_s' append collection.id "" }}
+{{ assign '_rule_id_s' append _rule_id "" }}
+{{ assign '_rule_id_match' append (prepend _rule_id "|") "|" }}
+{{#if _collection_id_s == _rule_id_s or flair_collection_id_string contains _rule_id_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_product_age_seconds' date product.created_at "%s" }}
+{{ assign '_product_age_seconds' minus (date "now" "%s") _product_age_seconds }}
+{{ assign '_flair_rule_seconds' times (times (times flair_rule.create_days 60) 60) 24 }}
+{{#if _product_age_seconds > 0 and _product_age_seconds <= _flair_rule_seconds}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_flair_spend_total' times flair_rule.spend_total 100.0 }}
+{{#if flair_rule.operator == "lte" and customer.total_spent <= _flair_spend_total}}
+{{ assign 'flair_rule_result' true }}
+{{else if flair_rule.operator == "gte" and customer.total_spent >= _flair_spend_total}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "lte"}}
+{{#if customer.orders_count <= flair_rule.order_count}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{else if flair_rule.operator == "gte"}}
+{{#if customer.orders_count >= flair_rule.order_count}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_company' downcase (append (prepend customer.current_company.name "|") "|") }}
+{{ assign '_flair_values' downcase (append (prepend (join flair_rule.values "|") "|") "|") }}
+{{#if _flair_values contains _flair_company}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#for flair_rule.tags as |item|}}
+{{ assign '_flair_tag' downcase (append (prepend item "|") "|") }}
+{{#if flair_customer_tag_string contains _flair_tag}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#if customer == blank}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if customer and customer.b2b? != true}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if customer.b2b?}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_flair_min' blank }}
+{{ assign '_flair_max' blank }}
+{{ assign '_flair_min' 1 }}
+{{ assign '_flair_max' 0 }}
+{{else}}
+{{ assign '_flair_min' plus flair_rule.inventory_quantity_min 0 }}
+{{ assign '_flair_max' plus flair_rule.inventory_quantity 0 }}
+{{#if _flair_min == blank or flair_inventory_total >= _flair_min}}
+{{#if _flair_max == blank or flair_inventory_total <= _flair_max}}
+{{#if flair_inventory_can_sell_out}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign 'flair_rule_result' true }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_mf' blank }}
+{{#if flair_rule.owner_type == "shop"}}
+{{ assign '_flair_mf' shop.metafields[flair_rule.namespace][flair_rule.key] }}
+{{else if flair_rule.owner_type == "product"}}
+{{ assign '_flair_mf' product.metafields[flair_rule.namespace][flair_rule.key] }}
+{{else if flair_rule.owner_type == "variant" and flair_variant}}
+{{ assign '_flair_mf' flair_variant.metafields[flair_rule.namespace][flair_rule.key] }}
+{{/if}}
+{{#if flair_rule.operator == "exists" and _flair_mf and _flair_mf}}
+{{ assign 'flair_rule_result' true }}
+{{else}}
+{{ assign '_flair_mf_type_prefix' slice _flair_mf.type 0 5 }}
+{{#if _flair_mf_type_prefix == "list."}}
+{{#for flair_rule.values as |val|}}
+{{ assign '_flair_match' where _flair_mf "value" val }}
+{{#if _flair_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{else}}
+{{#for flair_rule.values as |val|}}
+{{ assign 'val' strip (append val "") }}
+{{ assign '_flair_mf_val' strip (append (default _flair_mf.value _flair_mf) "") }}
+{{#if _flair_mf_val == val}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{ assign '_flair_page_types' map flair_rule.page_types "id" }}
+{{#if _flair_page_types contains flair_page_type}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_amount' times flair_rule.amount 100.0 }}
+{{#if flair_rule.operator == "lte" and flair_price_min <= _flair_amount}}
+{{ assign 'flair_rule_result' true }}
+{{else if flair_rule.operator == "gte" and flair_price_max >= _flair_amount}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_flair_rule_ids' append (prepend (join (map flair_rule.products "id") "|") "|") "|" }}
+{{ assign '_product_id_match' append (prepend product.id "|") "|" }}
+{{#if _flair_rule_ids contains _product_id_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_option_names' downcase (append (prepend (join product.options "|") "|") "|") }}
+{{ assign '_flair_option_values' blank }}
+{{#if flair_variant == blank}}
+{{ assign '_flair_option_values' downcase (append (prepend (join (uniq (map product.options_with_values "values")) "|") "|") "|") }}
+{{else}}
+{{ assign '_flair_option_values' downcase (append (prepend (join (uniq flair_variant.options) "|") "|") "|") }}
+{{/if}}
+{{ assign '_flair_name_result' false }}
+{{ assign '_flair_value_result' false }}
+{{#if flair_rule.name_operator == "any"}}
+{{ assign '_flair_name_result' true }}
+{{else}}
+{{#for flair_rule.names as |item|}}
+{{ assign '_flair_name' downcase (append (prepend item "|") "|") }}
+{{#if _flair_option_names contains _flair_name}}
+{{ assign '_flair_name_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.name_operator == "neq"}}
+{{#if _flair_name_result}}
+{{ assign '_flair_name_result' false }}
+{{else}}
+{{ assign '_flair_name_result' true }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if flair_rule.operator == "any"}}
+{{ assign '_flair_value_result' true }}
+{{else}}
+{{#for flair_rule.values as |item|}}
+{{ assign '_flair_value' downcase (append (prepend item "|") "|") }}
+{{#if _flair_option_values contains _flair_value}}
+{{ assign '_flair_value_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if _flair_value_result}}
+{{ assign '_flair_value_result' false }}
+{{else}}
+{{ assign '_flair_value_result' true }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if _flair_name_result and _flair_value_result}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_flair_match' true }}
+{{#if flair_sale_amount_min != flair_sale_amount_max}}
+{{ assign '_flair_match' false }}
+{{/if}}
+{{#if flair_sale_amount_min == flair_sale_amount_max}}
+{{ assign '_flair_match' false }}
+{{/if}}
+{{#if _flair_match}}
+{{#if flair_rule.operator == "lte" and flair_sale_percent_min <= flair_rule.sale_percent}}
+{{ assign 'flair_rule_result' true }}
+{{else if flair_rule.operator == "gte" and flair_sale_percent_max >= flair_rule.sale_percent}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#for flair_rule.tags as |item|}}
+{{ assign '_flair_tag' downcase (append (prepend item "|") "|") }}
+{{#if flair_product_tag_string contains _flair_tag}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#if flair_rule_result}}
+{{ assign 'flair_all_rule_results' append flair_all_rule_results "1" }}
+{{else}}
+{{ assign 'flair_all_rule_results' append flair_all_rule_results "0" }}
+{{/if}}
+{{/for}}
+{{ assign 'flair_show_badge' false }}
+{{#if flair_badge.rules_apply_to == "all"}}
+{{ assign 'flair_show_badge' true }}
+{{else if flair_all_rule_results contains "1"}}
+{{ assign 'flair_show_badge' true }}
+{{/if}}
+{{#if flair_show_badge}}
+{{ assign 'flair_badge_count' plus flair_badge_count 1 }}
+{{#if flair_badge.css}}
+{{ assign '_css' replace flair_badge.css "${product_id}" product.id }}
+{{ append (append "<style>" _css) "</style>" }}
+{{/if}}
+{{ assign '_content' replace flair_badge.content "${product_id}" product.id }}
+{{ _content }}
+{{/capture}}
+{{#for flair_badge.dynamic_text_vars as |item|}}
+{{ assign '_flair_val' "" }}
+{{ assign '_flair_val' customer.current_company.name }}
+{{ assign '_flair_val' customer.first_name }}
+{{ assign '_flair_val' flair_inventory_total }}
+{{ assign '_flair_val' money_without_trailing_zeros flair_price_max }}
+{{ assign '_flair_val' money_without_trailing_zeros flair_price_min }}
+{{ assign '_flair_val' money_without_trailing_zeros flair_sale_amount_max }}
+{{ assign '_flair_val' money_without_trailing_zeros flair_sale_amount_min }}
+{{ assign '_flair_val' round flair_sale_percent_max }}
+{{ assign '_flair_val' round flair_sale_percent_min }}
+{{else}}
+{{#if item contains "${metafield."}}
+{{ assign '_flair_mf_parts' split item "." }}
+{{ assign '_flair_mf_owner' _flair_mf_parts[1] }}
+{{ assign '_flair_mf_ns' strip _flair_mf_parts[2] }}
+{{ assign '_flair_mf_key' strip (first (split _flair_mf_parts[3] "}")) }}
+{{#if _flair_mf_owner == "shop"}}
+{{ assign '_flair_mf' shop.metafields[_flair_mf_ns][_flair_mf_key] }}
+{{else if _flair_mf_owner == "product"}}
+{{ assign '_flair_mf' product.metafields[_flair_mf_ns][_flair_mf_key] }}
+{{else if _flair_mf_owner == "variant" and flair_variant}}
+{{ assign '_flair_mf' flair_variant.metafields[_flair_mf_ns][_flair_mf_key] }}
+{{/if}}
+{{ assign '_flair_val' metafield_text _flair_mf }}
+{{else if item contains "_discount_percent_"}}
+{{ assign '_flair_price' flair_price_min }}
+{{#if item contains "price_max"}}
+{{ assign '_flair_price' flair_price_max }}
+{{/if}}
+{{ assign '_flair_tmp' split item "_discount_percent_" }}
+{{ assign '_flair_tmp' plus (first (split _flair_tmp[1] "}")) 0 }}
+{{ assign '_flair_percent' divided_by (minus 100 _flair_tmp) 100.0 }}
+{{ assign '_flair_val' money_without_trailing_zeros (round (times _flair_price _flair_percent)) }}
+{{else if item contains "_discount_amount_"}}
+{{ assign '_flair_price' flair_price_min }}
+{{#if item contains "price_max"}}
+{{ assign '_flair_price' flair_price_max }}
+{{/if}}
+{{ assign '_flair_tmp' split item "_discount_amount_" }}
+{{ assign '_flair_tmp' times (plus (first (split _flair_tmp[1] "}")) 0) 100 }}
+{{ assign '_flair_val' minus _flair_price _flair_tmp }}
+{{#if _flair_val < 0}}
+{{ assign '_flair_val' 0 }}
+{{/if}}
+{{ assign '_flair_val' money_without_trailing_zeros _flair_val }}
+{{/if}}
+{{ assign 'flair_badge_output' replace flair_badge_output item _flair_val }}
+{{/for}}
+{{ assign 'flair_output' append flair_output flair_badge_output }}
+{{/if}}
+{{/for}}
+{{/for}}
+{{#if flair_layout}}
+{{ assign 'flair_layout_attr' append (append 'data-layout="' flair_layout) '"' }}
+{{else if flair_layout_config}}
+{{ assign 'flair_layout_attr' append (append 'data-layout-auto="' flair_layout_config.name) '"' }}
+{{/if}}
+<div class="flair-badge-layout" data-flair-product-badge data-product-id="{{ product.id }}" {{ flair_layout_attr }}{{#if flair_output != ""}} style="{{ flair_layout_css }}"{{/if}}>
+  {{#if flair_output != ""}}{{ flair_output }}{{/if}}
+</div>
+{{ assign 'flair_layout' blank }}
+{{ assign 'flair_variant' blank }}
+<!-- generated: {{ date "now" "%F %T %z" }} -->

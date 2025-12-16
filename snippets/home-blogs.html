@@ -1,0 +1,87 @@
+{{ assign 'blog_handles' split 'beer,champagne,cocktail-recipes,news,tequila,vodka,whiskey,wine' ',' }}
+{{ assign 'all_articles' split '' ',' }}
+{{#for blog_handles as |blog_handle|}}
+    {{ assign 'this_blog' blogs[blog_handle] }}
+    {{ assign 'all_articles' concat all_articles this_blog.articles }}
+{{/for}}
+{{ assign 'sorted_articles' reverse (sort all_articles 'published_at') }}
+
+<div class="juice-blogs">
+  <div class="juice-blogs__container">
+    <span class="juice-blogs__title">Juicefly Blog</span>
+    {{#if linklists['blog-categories'].links.size >= 8}}
+      <div class="juice-blogs__categories">
+        {{#for linklists['blog-categories'].links limit=8 as |link|}}
+          {{ assign 'imageUrl' '' }}
+          {{#if link.title == 'Beer'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Beer_8e023477-eb91-44f8-9de2-7956a44493c7_285x.jpg?v=1616676125' }}
+          {{else if link.title == 'Champagne'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Champagne_blog_category_image_285x.jpg?v=1616768415' }}
+          {{else if link.title == 'Cocktail Recipes'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Cocktail_Recipes_285x.jpg?v=1616676125' }}
+          {{else if link.title == 'News'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/News_285x.jpg?v=1616676126' }}
+          {{else if link.title == 'Tequila'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Tequila_285x.jpg?v=1616676126' }}
+          {{else if link.title == 'Whiskey'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Whiskey_285x.jpg?v=1616676126' }}
+          {{else if link.title == 'Wine'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Wine_acb17569-1291-40f2-b9de-df4648a5c571_285x.jpg?v=1616676126' }}
+          {{else if link.title == 'Vodka'}}
+            {{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Vodka_285x.jpg?v=1620742016' }}
+          {{else}}
+            {{ assign 'imageUrl' '' }}
+          {{/if}}
+
+          <a href="{{ link.url }}" class="juice-blogs__categories__item">
+            {{#if imageUrl != ''}}
+              <img
+                src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+                data-src="{{ imageUrl }}"
+                alt="{{ link.title }}"
+                width="285"
+                height="285"
+                class="juice-blogs__categories__item__image lazyload"
+              >
+            {{/if}}
+            <div class="juice-blogs__categories__item__title">{{ link.title }}</div>
+          </a>
+        {{/for}}
+      </div>
+    {{/if}}
+    <div class="juice-blogs__list">
+      {{#for sorted_articles limit=2 as |article|}}
+        <a href="{{ article.url }}" class="juice-blogs__list__item">
+          <img
+            src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+            data-src="{{ img_url article.image '700x' }}"
+            width="700"
+            height="467"
+            alt="{{ article.title }}"
+            class="juice-blogs__list__item__image lazyload"
+          >
+          <div class="juice-blogs__list__item__summary">
+            <div class="juice-blogs__list__item__summary__container">
+              <span class="juice-blogs__list__item__summary__title">{{ article.title }}</span>
+              <span class="juice-blogs__list__item__summary__excerpt">
+                {{#if article.excerpt.size > 0}}
+                  {{ strip_html article.excerpt }}
+                {{else}}
+                    {{ truncate (strip_html article.content) 120 }}
+                {{/if}}
+              </span>
+              <div class="juice-blogs__list__item__summary__publish">{{ date article.published_at format='abbreviated_date' }}</div>
+            </div>
+          </div>
+        </a>
+      {{/for}}
+    </div>
+    <a
+      href="https://juicefly.com/pages/all-articles"
+      class="c-btn c-btn--primary"
+      style="color: #ffffff; margin: 0 auto 3rem; padding: 9px 60px; max-width: 300px; display: block; font-family: Montserrat,sans-serif; font-size: 1rem; font-weight: 400; background-color: #ffbe21;"
+    >
+      See All Blogs
+    </a>
+  </div>
+</div>

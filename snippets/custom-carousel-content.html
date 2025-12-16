@@ -1,0 +1,207 @@
+{{#if image contains 'you-got-the-party'}}
+<style>
+  .custom-carousel-content {
+    position: absolute;
+    top: 0;
+    left: calc(100vw/2 - 375px);
+    font-family: 'Helvetica', 'Arial', sans-serif;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 1.5rem;
+  }
+
+  .custom-carousel-content-header,
+  .custom-carousel-content-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    letter-spacing: 0px;
+  }
+
+  .custom-carousel-content-body {
+    margin-top: 0.5rem;
+    flex-grow: 1;
+  }
+
+  .custom-carousel-content span {
+    text-shadow: 0px 3px 6px #00000029;
+  }
+
+  .custom-carousel-content-header > span:not(:first-child) {
+    margin-top: 0.3rem
+  }
+
+  .custom-carousel-content-header > span:nth-child(odd) {
+    color: #ffffff;
+    font-size: 40px;
+    line-height: 40px;
+    height: 40px;
+  }
+
+  .custom-carousel-content-header > span:nth-child(even) {
+    color: #242424;
+    font-size: 55px;
+    line-height: 55px;
+    height: 55px;
+    font-weight: bold;
+  }
+
+  .custom-carousel-content-body > span:nth-child(odd),
+  .custom-carousel-content-body > a {
+    color: #ffffff;
+    font-size: 27px;
+    line-height: 27px;
+    height: 27px;
+    font-weight: bold;
+  }
+
+  .custom-carousel-content-body > a {
+    height: auto;
+    background-color: #c82c25;
+    border-radius: 2px;
+    padding: 1rem 2rem;
+    margin-top: auto;
+    outline: none;
+    user-select: none;
+    transition: all 0.1ms;
+  }
+
+  .custom-carousel-content-body > a:active {
+    -webkit-box-shadow: inset 0px 2px 19px 5px rgba(0,0,0,0.21); 
+    box-shadow: inset 0px 2px 19px 5px rgba(0,0,0,0.21);
+  }
+
+  .custom-carousel-content-body > a:hover {
+    opacity: 1 !important;
+  }
+
+  .custom-carousel-content-body > span:nth-child(even) {
+    color: #242424;
+    font-size: 24px;
+    line-height: 24px;
+    height: 24px;
+    margin-top: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .custom-carousel-content-header > span:nth-child(3) {
+    margin-top: 1rem;
+  }
+</style>
+
+<div class="custom-carousel-content">
+  <div class="custom-carousel-content-header">
+    <span>You got the</span>
+    <span>PARTY?</span>
+    <span>We got the</span>
+    <span>JUICE.</span>
+  </div>
+  <div class="custom-carousel-content-body">
+    <span>10% OFF</span>
+    <span>Your First Purchase!</span>
+    <a href="/collections/all">Order Now</a>
+  </div>
+</div>
+
+{{else if image contains 'welcome-10-off'}}
+{{ assign 'className' 'welcome-10-off' }}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300&display=swap');
+  
+  .{{ className }}-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 3.5rem 3rem;
+    color: #4a4a4a;
+  }
+  
+  .{{ className }}-content > div {
+    height: 33.3333%;
+    display: flex;
+    justify-content: center;
+  }
+  
+  .{{ className }}-content > div:first-child {
+    align-items: flex-end;
+  }
+  
+  .{{ className }}-content > div:first-child > span {
+    font-family: 'Great Vibes', cursive;
+    font-size: 5rem;
+    height: 5rem;
+    line-height: 5rem;
+  }
+  
+  .{{ className }}-content > div:nth-child(2) {
+    align-items: center;
+    margin-top: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  
+  .{{ className }}-content > div:nth-child(2) > span {
+    font-size: 11rem;
+    height: 11rem;
+    line-height: 11rem;
+    font-weight: 300;
+    font-family: 'Roboto Condensed', sans-serif;
+    letter-spacing: 1.25px;
+  }
+  
+  .{{ className }}-content > div:nth-child(2) > span:first-child {
+    color: red;
+    margin-right: 0.75rem;
+  }
+  
+  .{{ className }}-content > div:last-child {
+    align-items: flex-start;
+  }
+  
+  .{{ className }}-content > div:last-child > span {
+    font-family: 'Great Vibes', cursive;
+    font-size: 5rem;
+    height: 5rem;
+    line-height: 5rem;
+  }
+  
+  @media (max-width: 540px) {
+    .{{ className }}-content {
+      display: none;
+    }
+  }
+</style>	
+
+<div class="{{ className }}-content">
+  <div>
+    <span>Welcome to juicefly</span>
+  </div>
+  <div>
+    <span>
+      10%
+    </span>
+    <span>
+       OFF
+    </span>
+  </div>
+  <div>
+    <span>
+      Your first purchase
+    </span>
+  </div>
+</div>
+
+{{/if}}

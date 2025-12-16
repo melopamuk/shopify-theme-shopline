@@ -1,0 +1,77 @@
+
+<style>
+{{ assign 'base_font' settings.type_base_font }}
+{{ assign 'header_font' settings.type_header_font }}
+{{ assign 'nav_font' settings.type_nav_font }}
+{{ assign 'button_font' settings.type_button_font }}
+
+:root {
+	--color--brand: {{ settings.color_brand }};
+	--color--brand-dark: {{ color_darken settings.color_brand 5 }};
+	--color--brand-light: {{ color_lighten settings.color_brand 5 }};
+
+	--color--accent: {{ settings.color_accent }};
+	--color--accent-dark: {{ color_darken settings.color_accent 5 }};
+
+	--color--link: {{ color_lighten settings.color_brand 30 }};
+	--color--link-dark: {{ color_darken settings.color_brand 30 }};
+
+	--color--text: {{ settings.color_text }};
+	--color--text-light: {{ color_modify settings.color_text 'alpha' 0.7 }};
+	--color--text-lighter: {{ color_modify settings.color_text 'alpha' 0.5 }};
+	--color--text-lightest: {{ color_modify settings.color_text 'alpha' 0.2 }};
+
+	--color--text-bg: {{ color_modify settings.color_text 'alpha' 0.1 }};
+
+	--color--headings: {{ settings.color_headings }};
+	--color--alt-text: {{ settings.color_alt_text }};
+	--color--btn: {{ settings.color_button }};
+
+	--color--product-bg: {{ settings.product_grid_bg }};
+	--color--product-sale: {{ settings.product_grid_sale_color }};
+
+	--color--bg: {{ settings.color_bg }};
+	--color--bg-alpha: {{ color_modify settings.color_bg 'alpha' 0.8 }};
+	--color--bg-light: {{ color_lighten settings.color_bg 5 }};
+	--color--bg-dark: {{ color_darken settings.color_bg 5 }};
+
+	--font--size-base: {{ settings.type_base_size }};
+	--font--line-base: 30;
+
+	--font--size-h1: {{ round (times 40 settings.type_header_size) }};
+	--font--size-h2: {{ round (times 30 settings.type_header_size) }};
+	--font--size-h3: {{ round (times 24 settings.type_header_size) }};
+	--font--size-h4: {{ round (times 22 settings.type_header_size) }};
+	--font--size-h5: {{ round (times 19 settings.type_header_size) }};
+	--font--size-h6: {{ settings.type_base_size }};
+
+	--font--body: {{ base_font.family }}, {{ base_font.fallback_families }};
+	--font--body-style: {{ base_font.style }};
+    --font--body-weight: {{ base_font.weight }};
+
+    --font--title: {{ header_font.family }}, {{ header_font.fallback_families }};
+	--font--title-weight: {{ header_font.weight }};
+	--font--title-style: {{ header_font.style }};
+	--font--title-space: {{ settings.type_header_letterspace }}px;
+	--font--title-transform: {{#if settings.type_header_capitalize}}uppercase{{else}}normal{{/if}};
+	--font--title-border: {{#if settings.type_header_underline}}1{{else}}0{{/if}};
+	--font--title-border-size: {{ settings.type_header_underline_size }}px;
+
+	--font--nav: {{ nav_font.family }}, {{ nav_font.fallback_families }};
+	--font--nav-weight: {{ nav_font.weight }};
+	--font--nav-style: {{ nav_font.style }};
+	--font--nav-space: {{ settings.type_nav_letterspace }}px;
+	--font--nav-transform: {{#if settings.type_nav_capitalize}}uppercase{{else}}normal{{/if}};
+	--font--nav-size: {{ settings.type_nav_size }}px;
+
+	--font--button: {{ button_font.family }}, {{ button_font.fallback_families }};
+	--font--button-weight: {{ button_font.weight }};
+	--font--button-style: {{ button_font.style }};
+	--font--button-space: {{ settings.type_button_letterspace }}px;
+	--font--button-transform: {{#if settings.type_button_capitalize}}uppercase{{else}}normal{{/if}};
+	--font--button-size: {{ settings.type_button_size }}px;
+	--font--button-mobile-size: 12px;
+
+	--font--icon-url: {{ asset_url 'sb-icons.eot' }};
+}
+</style>

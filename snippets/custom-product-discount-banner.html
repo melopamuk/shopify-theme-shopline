@@ -1,0 +1,64 @@
+{{ assign 'discountLabel' '' }}
+{{#for product.metafields.juicefly_custom_discount as |field|}}
+		{{ assign 'metaKey' first field }}
+		{{#if metaKey == 'discount_text'}}
+			{{ assign 'discountLabel' last field }}
+		{{/if}}
+{{/for}}
+
+{{#if discountLabel != ''}}
+<style>
+#juice-product-discount-banner {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	background-color: #A1C65B;
+	color: #ffffff;
+	padding: 12px 0;
+}
+
+#juice-product-discount-banner > div {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+#juice-product-discount-banner ul {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	list-style: none;
+	margin: 0;
+}
+
+#juice-product-discount-banner ul li:not(:last-child) {
+	position: relative;
+}
+
+@media screen and (min-width: 600px) {
+  #juice-product-discount-banner ul {
+		flex-direction: row;
+	}
+
+	#juice-product-discount-banner ul li:not(:last-child) {
+		padding-right: 8px;
+		margin-right: 8px;
+	}
+
+	#juice-product-discount-banner ul li:not(:last-child)::after {
+		content: '/';
+		position: absolute;
+		right: -5px;
+		top: -5px;
+		bottom: 0;
+		width: 8px;
+		font-size: 20px;
+	}
+}
+</style>
+<div id="juice-product-discount-banner">
+	{{ metafield_tag discountLabel }}
+</div>
+{{/if}}

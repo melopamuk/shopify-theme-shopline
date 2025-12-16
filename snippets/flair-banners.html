@@ -1,0 +1,260 @@
+
+{{ assign 'flair_output' "" }}
+{{ assign 'flair_config' shop.metafields["flair-app"].config }}
+{{ assign 'flair_layout_config' blank }}
+{{ assign 'flair_layout_default' blank }}
+{{#if flair_page_type == blank}}
+{{ assign 'flair_page_type' request.page_type }}
+{{/if}}
+{{#for flair_config.banner_layouts as |bp|}}
+{{#if bp.is_default}}
+{{ assign 'flair_layout_default' bp }}
+{{/if}}
+{{#if flair_layout}}
+{{ assign '_flair_a' downcase flair_layout }}
+{{ assign '_flair_b' downcase bp.name }}
+{{#if _flair_a == _flair_b}}
+{{ assign 'flair_layout_config' bp }}
+{{/if}}
+{{else if bp.page_types contains flair_page_type}}
+{{ assign 'flair_layout_config' bp }}
+{{/if}}
+{{/for}}
+{{#if flair_layout_config == blank}}
+{{ assign 'flair_layout_config' flair_layout_default }}
+{{/if}}
+{{#if flair_layout_config == blank}}
+{{ assign 'flair_layout_banner_max' 1 }}
+{{ assign 'flair_layout_css' "line-height: 0" }}
+{{else}}
+{{ assign 'flair_layout_banner_max' default flair_layout_config.banner_max 1 }}
+{{ assign 'flair_layout_css' flair_layout_config.layout_css }}
+{{/if}}
+{{ assign 'flair_banner_count' 0 }}
+{{ assign 'flair_collection_id_string' append (prepend (join (map product.collections "id") "|") "|") "|" }}
+{{ assign 'flair_product_tag_string' downcase (append (prepend (join product.tags "|") "|") "|") }}
+{{ assign 'flair_customer_tag_string' downcase (append (prepend (join customer.tags "|") "|") "|") }}
+{{ assign 'flair_mfs' shop.metafields["flair-banners"] }}
+{{#for flair_config.banner_metafield_keys as |flair_mf_key|}}
+{{#for flair_mfs[flair_mf_key] as |flair_banner|}}
+{{#if flair_banner_count >= flair_layout_banner_max}}
+{{/if}}
+{{#if flair_layout_config.is_filtered}}
+{{/if}}
+{{#if flair_banner.status == "scheduled"}}
+{{ assign 'flair_now_seconds' plus (date "now" "%s") 0 }}
+{{ assign 'flair_is_published' false }}
+{{ assign 'flair_publish_seconds' plus flair_banner.published_at_epoch 0 }}
+{{ assign 'flair_unpublish_seconds' plus flair_banner.unpublished_at_epoch 0 }}
+{{#if flair_publish_seconds == 0 or flair_now_seconds >= flair_publish_seconds}}
+{{#if flair_unpublish_seconds == 0 or flair_now_seconds < flair_unpublish_seconds}}
+{{ assign 'flair_is_published' true }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{ assign 'flair_all_rule_results' "" }}
+{{#for flair_banner.rules as |flair_rule|}}
+{{ assign 'flair_rule_result' false }}
+{{ assign '_flair_rule_ids' map flair_rule.collections "id" }}
+{{#for _flair_rule_ids as |_rule_id|}}
+{{ assign '_collection_id_s' append collection.id "" }}
+{{ assign '_rule_id_s' append _rule_id "" }}
+{{#if _collection_id_s == _rule_id_s}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_rule_id_match' append (prepend _rule_id "|") "|" }}
+{{#if flair_collection_id_string contains _rule_id_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{else}}
+{{ assign '_collection_id_s' append collection.id "" }}
+{{ assign '_rule_id_s' append _rule_id "" }}
+{{ assign '_rule_id_match' append (prepend _rule_id "|") "|" }}
+{{#if _collection_id_s == _rule_id_s or flair_collection_id_string contains _rule_id_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_spend_total' times flair_rule.spend_total 100.0 }}
+{{#if flair_rule.operator == "lte"}}
+{{#if customer.total_spent <= _flair_spend_total}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{else if flair_rule.operator == "gte"}}
+{{#if customer.total_spent >= _flair_spend_total}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#if flair_rule["operator"] == "lte"}}
+{{#if customer.orders_count <= flair_rule.order_count}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{else if flair_rule["operator"] == "gte"}}
+{{#if customer.orders_count >= flair_rule.order_count}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_company' downcase (append (prepend customer.current_company.name "|") "|") }}
+{{ assign '_flair_values' downcase (append (prepend (join flair_rule.values "|") "|") "|") }}
+{{#if _flair_values contains _flair_company}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#for flair_rule.tags as |item|}}
+{{ assign '_flair_tag' downcase (append (prepend item "|") "|") }}
+{{#if flair_customer_tag_string contains _flair_tag}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#if customer == blank}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if customer and customer.b2b? != true}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if customer.b2b?}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{ assign '_flair_mf' blank }}
+{{#if flair_rule.owner_type == "shop"}}
+{{ assign '_flair_mf' shop.metafields[flair_rule.namespace][flair_rule.key] }}
+{{else if flair_rule.owner_type == "product"}}
+{{ assign '_flair_mf' product.metafields[flair_rule.namespace][flair_rule.key] }}
+{{/if}}
+{{#if flair_rule.operator == "exists" and _flair_mf and _flair_mf}}
+{{ assign 'flair_rule_result' true }}
+{{else}}
+{{ assign '_flair_mf_type_prefix' slice _flair_mf.type 0 5 }}
+{{#if _flair_mf_type_prefix == "list."}}
+{{#for flair_rule.values as |val|}}
+{{ assign '_flair_match' where _flair_mf "value" val }}
+{{#if _flair_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{else}}
+{{#for flair_rule.values as |val|}}
+{{ assign 'val' strip (append val "") }}
+{{ assign '_flair_mf_val' strip (append (default _flair_mf.value _flair_mf) "") }}
+{{#if _flair_mf_val == val}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{/if}}
+{{ assign '_flair_page_types' map flair_rule.page_types "id" }}
+{{#if _flair_page_types contains flair_page_type}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{ assign '_flair_rule_ids' append (prepend (join (map flair_rule.products "id") "|") "|") "|" }}
+{{ assign '_product_id_match' append (prepend product.id "|") "|" }}
+{{#if _flair_rule_ids contains _product_id_match}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#for flair_rule.tags as |item|}}
+{{ assign '_flair_tag' downcase (append (prepend item "|") "|") }}
+{{#if flair_product_tag_string contains _flair_tag}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/for}}
+{{#if flair_rule.operator == "neq"}}
+{{#if flair_rule_result}}
+{{ assign 'flair_rule_result' false }}
+{{else}}
+{{ assign 'flair_rule_result' true }}
+{{/if}}
+{{/if}}
+{{#if flair_rule_result}}
+{{ assign 'flair_all_rule_results' append flair_all_rule_results "1" }}
+{{else}}
+{{ assign 'flair_all_rule_results' append flair_all_rule_results "0" }}
+{{/if}}
+{{/for}}
+{{ assign 'flair_show_banner' false }}
+{{#if flair_banner.rules.size == 0}}
+{{ assign 'flair_show_banner' true }}
+{{else if flair_banner.rules_apply_to == "all"}}
+{{ assign 'flair_show_banner' true }}
+{{else if flair_all_rule_results contains "1"}}
+{{ assign 'flair_show_banner' true }}
+{{/if}}
+{{#if flair_show_banner}}
+{{ assign 'flair_banner_count' plus flair_banner_count 1 }}
+{{#if flair_banner.css}}
+{{ append (append "<style>" flair_banner.css) "</style>" }}
+{{/if}}
+{{ flair_banner.content }}
+{{/capture}}
+{{#for flair_banner.dynamic_text_vars as |item|}}
+{{ assign '_flair_val' "" }}
+{{ assign '_flair_val' customer.current_company.name }}
+{{ assign '_flair_val' customer.first_name }}
+{{else}}
+{{#if item contains "${metafield."}}
+{{ assign '_flair_mf_parts' split item "." }}
+{{ assign '_flair_mf_owner' _flair_mf_parts[1] }}
+{{ assign '_flair_mf_ns' strip _flair_mf_parts[2] }}
+{{ assign '_flair_mf_key' strip (first (split _flair_mf_parts[3] "}")) }}
+{{#if _flair_mf_owner == "shop"}}
+{{ assign '_flair_mf' shop.metafields[_flair_mf_ns][_flair_mf_key] }}
+{{else if _flair_mf_owner == "product"}}
+{{ assign '_flair_mf' product.metafields[_flair_mf_ns][_flair_mf_key] }}
+{{/if}}
+{{ assign '_flair_val' metafield_text _flair_mf }}
+{{/if}}
+{{ assign 'flair_banner_output' replace flair_banner_output item _flair_val }}
+{{/for}}
+{{ assign 'flair_output' append flair_output flair_banner_output }}
+{{/if}}
+{{/for}}
+{{/for}}
+{{#if flair_layout}}
+{{ assign 'flair_layout_attr' append (append 'data-layout="' flair_layout) '"' }}
+{{else if flair_layout_config}}
+{{ assign 'flair_layout_attr' append (append 'data-layout-auto="' flair_layout_config.name) '"' }}
+{{/if}}
+<div class="flair-banner-layout" data-flair-banner {{ flair_layout_attr }}{{#if flair_output != ""}} style="{{ flair_layout_css }}"{{/if}}>
+  {{#if flair_output != ""}}{{ flair_output }}{{/if}}
+</div>
+{{ assign 'flair_layout' blank }}
+<!-- generated: {{ date "now" "%F %T %z" }} -->

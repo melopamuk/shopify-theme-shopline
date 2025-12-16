@@ -1,0 +1,305 @@
+<div class="juice-filter-wrapper">
+  <div class="juice-filter-category-list">
+    {{#for linklists.category-sub-menus.links as |link|}}
+      <div class="juice-filter-category-list__item {{#if link.active or link.child_active}}juice-filter-category-list__item--active  juice-filter-category-list__item--open{{/if}}">
+        <div class="juice-filter-category-list__item__header">
+          <a href="{{ link.url }}">{{ link.title }}</a>
+          {{#if link.links.size > 0}}
+            <button type="button" class="juice-filter-category-item-header">
+              <img 
+                src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+                data-src="https://cdn.shopify.com/s/files/1/0523/7358/6089/files/juice_chevron_down.png?v=1623967981"
+                width="11"
+                height="6"
+                class="lazyload"
+              />
+            </button>
+          {{/if}}
+        </div>
+        {{#if link.links.size > 0}}
+          <div class="juice-filter-category-list__item__clist {{#if link.active or link.child_active}}juice-filter-category-list__item__clist--open{{/if}}">
+            {{#for link.links as |clink|}}
+              <div class="juice-filter-category-list__item__clist__item {{#if clink.active or clink.child_active}}juice-filter-category-list__item__clist__item--active juice-filter-category-list__item__clist__item--open{{/if}}">
+                <div class="juice-filter-category-list__item__clist__item__header">
+                  <a href="{{ clink.url }}">{{ clink.title }}</a>
+                  {{#if clink.links.size > 0}}
+                    <button type="button" class="juice-filter-category-item-header">
+                      <img 
+                        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+                        data-src="https://cdn.shopify.com/s/files/1/0523/7358/6089/files/juice_chevron_down.png?v=1623967981"
+                        width="11"
+                        height="6"
+                        class="lazyload"
+                      />
+                    </button>
+                  {{/if}}
+                </div>
+                  {{#if link.links.size > 0}}
+                    <div class="juice-filter-category-list__item__clist__item__gclist {{#if clink.active or clink.child_active}}juice-filter-category-list__item__clist__item__gclist--open{{/if}}">
+                      {{#for clink.links as |gclink|}}
+                        <div class="juice-filter-category-list__item__clist__item__gclist__item {{#if gclink.active}}juice-filter-category-list__item__clist__item__gclist__item--active{{/if}}">
+                          <a href="{{ gclink.url }}">{{ gclink.title }}</a>
+                        </div>
+                      {{/for}}
+                    </div>
+                  {{/if}}
+              </div>
+            {{/for}}
+          </div>
+        {{/if}}
+      </div>
+    {{/for}}
+  </div>
+  <form id="filter-form" class="juice-filter">
+    {{#for filters as |filter|}}
+      <div class="juice-filter__item">
+        <button type="button" class="juice-filter__item__header {{#if filter.active_values.size > 0}}open{{/if}}">
+          <span class="juice-filter__item__header__title">{{ filter.label }}</span>
+          {{#if filter.type == 'list'}}
+            <img 
+              src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+              data-src="https://cdn.shopify.com/s/files/1/0523/7358/6089/files/juice_chevron_down.png?v=1623967981"
+              width="11"
+              height="6"
+              class="lazyload"
+            />
+          {{/if}}
+        </button>
+        
+        {{#if filter.type == 'price_range'}}
+          <div class="juice-filter__item__content juice-filter__item__content--price open">
+            <div class="juice-filter__item__content--price__inputs">
+              <div class="juice-filter__item__content--price__inputs__item">
+                <span>{{ cart.currency.symbol }}</span>
+                <input
+                  name="{{ filter.min_value.param_name }}"
+                  value="{{#if filter.min_value.value}}{{ replace (money_without_currency filter.min_value.value) ',' '' }}{{else}}0{{/if}}"
+                  type="text"
+                  placeholder="0"
+                  min="0"
+                  max="{{ replace (money_without_currency filter.range_max) ',' '' }}"
+                />
+              </div>
+              <span class="juice-filter__item__content--price__inputs__separator">-</span>
+              <div class="juice-filter__item__content--price__inputs__item">
+                <span>{{ cart.currency.symbol }}</span>
+                <input
+                  name="{{ filter.max_value.param_name }}"
+                  type="text"
+                  value="{{#if filter.max_value.value}}{{ replace (money_without_currency filter.max_value.value) ',' '' }}{{else}}{{ replace (money_without_currency filter.range_max) ',' '' }}{{/if}}"
+                  placeholder="{{ replace (money_without_currency filter.range_max) ',' '' }}"
+                  min="0"
+                  max="{{ replace (money_without_currency filter.range_max) ',' '' }}"
+                />
+              </div>
+            </div>
+            <div class="juice-filter__item__content--price__range">
+              <div class="juice-filter__item__content--price__range__track">
+                <input
+                  type="range"
+                  value="{{#if filter.min_value.value}}{{ replace (money_without_currency filter.min_value.value) ',' '' }}{{else}}0{{/if}}"
+                  min="0"
+                  max="{{ replace (money_without_currency filter.range_max) ',' '' }}"
+                  class="juice-filter__item__content--price__range__track__input"
+                  data-type="min"
+                />
+                <input
+                  type="range"
+                  value="{{#if filter.max_value.value}}{{ replace (money_without_currency filter.max_value.value) ',' '' }}{{else}}{{ replace (money_without_currency filter.range_max) ',' '' }}{{/if}}"
+                  min="0"
+                  max="{{ replace (money_without_currency filter.range_max) ',' '' }}"
+                  class="juice-filter__item__content--price__range__track__input"
+                  data-type="max"
+                />
+              </div>
+            </div>
+          </div>
+        {{else if filter.type == 'list'}}
+          <div class="juice-filter__item__content juice-filter__item__content--list {{#if filter.active_values.size > 0}}open{{/if}}">
+            {{#for filter.values as |filter_value|}}
+               <div class="juice-filter__item__content--list__item">
+                 <label for="{{ filter_value.param_name }}-{{ forloop.index }}" class="{{#if filter_value.count == 0 and !filter_value.active}}disabled{{/if}}">
+                   <input
+                     name="{{ filter_value.param_name }}-{{ forloop.index }}"
+                     id="{{ filter_value.param_name }}-{{ forloop.index }}"
+                     value="{{ filter_value.value }}"
+                     type="checkbox"
+                     {{#if filter_value.active}}checked{{/if}}
+                     {{#if filter_value.count == 0 and !filter_value.active}}disabled{{/if}}
+                   />
+                     {{ filter_value.label }}{{#if filter_value.param_name == 'filter.p.m.juicefly_custom.alcohol_value'}}%{{/if}}
+                 </label>
+               </div>
+            {{/for}}
+          </div>
+        {{/if}}
+      </div>
+    {{/for}}
+  </form>
+</div>
+
+<script>
+  const rangeInputs = document.querySelectorAll('.juice-filter__item__content--price__range__track__input');
+  const rangeTextInputs = document.querySelectorAll('.juice-filter__item__content--price__inputs__item > input');
+  const mobileFilterButton = document.getElementById('mobile-filter-button');
+  const form = document.getElementById('filter-form');
+  const wrapper = document.querySelector('.juice-filter-wrapper');
+  const fader = document.getElementById('filter-fader');
+  const filterItemControls = document.querySelectorAll('.juice-filter__item__header');
+  const categoryList = document.querySelector('.juice-filter-category-list');
+
+  function getRangeTextInputs() {
+    if (!rangeTextInputs) return [];
+    
+    return Array.from(rangeTextInputs);
+  }
+
+  function registerCheckboxInputEventHandlers() {
+    const inputs = document.querySelectorAll('input[type="checkbox"]');
+    Array.from(inputs).forEach((input) => input.addEventListener('change', handleCheckboxInput));
+  }
+
+  function getFormValues() {
+    if (!form) return [];
+    
+    const formData = new FormData(form);
+
+    const values = [];
+    for (let pair of formData.entries()) {
+      if (pair[1]) {
+        const iterationSeparatorIndex = pair[0].lastIndexOf('-');
+        const parsedKey = iterationSeparatorIndex > -1 ? pair[0].substring(0, iterationSeparatorIndex) : pair[0];
+        values.push({ key: parsedKey, value: pair[1] });
+      }
+    }
+
+    return values;
+  }
+
+  function prepareUrl() {
+    const urlParts = window.location.href.split('?');
+    const baseUrl = urlParts.length > 0 ? urlParts[0] : window.location.href;
+    
+    let query = '';
+    if (urlParts.length > 1) {
+      const queryParts = urlParts[1].split('&');
+      query = `${queryParts.find((queryPart) => queryPart.startsWith('q=')) || ''}&`;
+    }
+
+    const values = getFormValues();
+    const parsedValues = values.map((keyValuePair) => `${keyValuePair.key}=${keyValuePair.value}`).join('&');
+
+    return encodeURI(`${baseUrl}?type=product&${query}${parsedValues}`);
+  }
+
+  function submitForm() {
+    const url = prepareUrl();
+    
+    window.location.replace(url);
+  }
+  
+  function validateRangeTextInput(value) {
+    const result = /^[0-9]\d*(\.\d+)?$/.test(value);
+
+    return result;
+  }
+
+  function handleMobileFilterOpen() {
+    if (!wrapper || !fader) return;
+
+    wrapper.classList.add('juice-filter--open');
+    fader.classList.add('open');
+
+    document.documentElement.style.overflowY = 'hidden';
+  }
+
+  function handleMobileFilterClose() {
+    if (!wrapper || !fader) return;
+
+    wrapper.classList.remove('juice-filter--open');
+    fader.classList.remove('open');
+
+    document.documentElement.style.overflowY = 'auto';
+  }
+
+  function handleRangeInput(e) {
+    const value = e.target.value;
+    const validationResult = validateRangeTextInput(value);
+    if (!validationResult) {
+      e.preventDefault();
+
+      return;
+    }
+    
+    const [minTextInput, maxTextInput] = getRangeTextInputs();
+    
+    
+    const type = e.target.dataset.type;
+    if (value && type) {
+      if (type === 'min' && minTextInput) {
+        minTextInput.value = value;
+      } else if (type === 'max' && maxTextInput) {
+        maxTextInput.value = value;
+      }
+    }
+
+    submitForm();
+  }
+
+  function handleFilterItemOpen(e) {
+    const content = e.target.nextElementSibling;
+    if (!content) return;
+    
+    e.target.classList.toggle('open');
+    content.classList.toggle('open');
+  }
+
+  function handleCheckboxInput(e) {
+    submitForm();
+  }
+
+  function handleTextInputBlur() {
+    submitForm();
+  }
+
+  function handleCategoryListOpen(e) {
+    const isHandle = e.target.classList.contains('juice-filter-category-item-header');
+    if (!isHandle) return;
+
+    const siblingList = e.target.parentNode.nextElementSibling;
+    if (siblingList) {
+      const initClass = siblingList.classList[0];
+
+      if (siblingList.classList.length === 1) {
+        siblingList.classList.add(`${initClass}--open`);
+      } else {
+        siblingList.classList.remove(...siblingList.classList);
+        siblingList.classList.add(initClass);
+      }
+    }
+
+    const parentItem = e.target.parentNode.parentNode;
+    if (parentItem) {
+      const initClass = parentItem.classList[0];
+
+      if (parentItem.classList.length === 1 || parentItem.classList.length === 2) {
+        parentItem.classList.add(`${initClass}--open`);
+      } else {
+        parentItem.classList.remove(parentItem.classList[parentItem.classList.length - 1]);
+      }
+    }
+  }
+  
+  
+  Array.from(rangeInputs).forEach((input) => input.addEventListener('input', handleRangeInput));
+  getRangeTextInputs().forEach((input) => input.addEventListener('blur', handleTextInputBlur));
+  registerCheckboxInputEventHandlers();
+  if (mobileFilterButton) {
+    mobileFilterButton.addEventListener('click', handleMobileFilterOpen);
+  }
+  if (fader) {
+    fader.addEventListener('click', handleMobileFilterClose);
+  }
+  Array.from(filterItemControls).forEach((button) => button.addEventListener('click', handleFilterItemOpen));
+  categoryList.addEventListener('click', handleCategoryListOpen)
+</script>

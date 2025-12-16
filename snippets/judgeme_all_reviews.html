@@ -1,0 +1,14 @@
+
+<article class='jdgm-widget jdgm-all-reviews-widget'>
+  <style class='jdgm-temp-hiding-style'>.jdgm-all-reviews-widget{ display: none }</style>
+  {{ shop.metafields.judgeme.all_reviews_header }}
+  <div class='jdgm-all-reviews__body'>
+    {{ assign 'prefix' 'all_reviews_' }}
+    {{#for (0..65535) as |count|}}
+      {{ assign 'metafield_key' append prefix count }}
+      {{ assign 'current_metafield' shop.metafields.judgeme[metafield_key] }}
+      {{#unless current_metafield}}  {{/unless}}
+      {{ current_metafield }}
+    {{/for}}
+  </div>
+</article>

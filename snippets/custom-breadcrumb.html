@@ -1,0 +1,135 @@
+
+{{ assign 'disabled_by_yoast_seo' false }}
+{{#unless template == 'index' or template == 'cart'}}
+{{#unless current_tags}}
+{{ assign 'parentName' '' }}
+{{ assign 'parentLink' '' }}
+{{ assign 'childName' '' }}
+{{ assign 'childLink' '' }}
+{{ assign 'grandChildName' '' }}
+{{ assign 'grandChildLink' '' }}
+{{ assign 'productName' '' }}
+{{ assign 'productLink' '' }}
+{{#if request.path contains '/collections/'}}
+<div class="custom-breadcrumb-wrapper">
+  <nav class="breadcrumb breadcrumb--product-single breadcrumb--{{ section.settings.text_color }} u-text-center js-breadcrumb" role="navigation" aria-label="breadcrumbs">
+    <ul class="breadcrumb__items o-list-bare o-list-inline">
+      <li class="breadcrumb__item o-list-inline__item">
+        <a href="{{ routes.root_url }}" title="{{ t 'layout.navigation.home' }}" class="breadcrumb__link">{{ t 'layout.navigation.home' }}</a>
+      </li>
+      {{#for linklists.main-menu.links as |link|}}
+        {{#if link.child_active or link.active}}
+      	{{ assign 'parentName' link.title }}
+      	{{ assign 'parentLink' link.url }}
+          <li class="breadcrumb__item o-list-inline__item">
+            <a href="{{ link.url }}" class="breadcrumb__link">{{ link.title }}</a>
+          </li>
+          {{#for link.links as |clink|}}
+            {{#if clink.child_active or clink.active}}
+            {{ assign 'childName' clink.title }}
+            {{ assign 'childLink' clink.url }}
+              <li class="breadcrumb__item o-list-inline__item">
+                <a href="{{ clink.url }}" class="breadcrumb__link">{{ clink.title }}</a>
+              </li>
+              {{#for clink.links as |gclink|}}
+                {{#if gclink.child_active or gclink.active}}
+                {{ assign 'grandChildName' gclink.title }}
+                {{ assign 'grandChildLink' gclink.url }}
+                    {{#if template != 'collection'}}
+                      <li class="breadcrumb__item o-list-inline__item">
+                        <a href="{{ gclink.url }}" class="breadcrumb__link">{{ gclink.title }}</a>
+                      </li>
+                    {{else}}
+                      <li class="breadcrumb__item o-list-inline__item">
+                        <span class="breadcrumb__link breadcrumb__link--current">{{ truncate gclink.title 35 }}</span>
+                      </li>
+                    {{/if}}
+                {{/if}}
+              {{/for}}
+            {{/if}}
+          {{/for}}
+        {{/if}}
+      {{/for}}
+      {{#if template == 'product'}}
+      {{ assign 'productName' product.title }}
+      {{ assign 'productLink' product.url }}
+      <li class="breadcrumb__item o-list-inline__item">
+        <span class="breadcrumb__link breadcrumb__link--current">{{ truncate product.title 35 }}</span>
+      </li>
+      {{/if}}
+    </ul>
+  </nav>
+</div>
+{{/if}}
+
+
+{{#capture "homeUrl"}}https://{{ request.host }}{{ routes.root_url }}{{/capture}}
+
+
+{{#capture "positionOutput"}}{{/capture}}
+
+
+<script type="application/json">
+{
+	"@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+		{{#capture "positionOutput"}}{{/capture}}
+    	{
+        	"@type": "ListItem",
+            "position": {{ positionOutput }},
+            "name": "{{ t 'layout.navigation.home' }}",
+            "item": "{{ homeUrl }}"
+        }
+        {{#if parentName != ''}}
+        ,
+		{{#capture "positionOutput"}}{{/capture}}
+        {{#capture "parentUrl"}}https://{{ request.host }}{{ parentLink }}{{/capture}}
+    	{
+        	"@type": "ListItem",
+            "position": {{ positionOutput }},
+            "name": "{{ parentName }}",
+            "item": "{{ parentUrl }}"
+        }
+        {{/if}}
+        {{#if childName != ''}}
+        ,
+		{{#capture "positionOutput"}}{{/capture}}
+        {{#capture "childUrl"}}https://{{ request.host }}{{ childLink }}{{/capture}}
+    	{
+        	"@type": "ListItem",
+            "position": {{ positionOutput }},
+            "name": "{{ childName }}",
+            "item": "{{ childUrl }}"
+        }
+        {{/if}}
+        {{#if grandChildName != ''}}
+        ,
+		{{#capture "positionOutput"}}{{/capture}}
+        {{#capture "grandChildUrl"}}https://{{ request.host }}{{ grandChildLink }}{{/capture}}
+    	{
+        	"@type": "ListItem",
+            "position": {{ positionOutput }},
+            "name": "{{ grandChildName }}",
+            "item": "{{ grandChildUrl }}"
+        }
+        {{/if}}
+        {{#if template == 'product' and productName != ''}}
+        ,
+		{{#capture "positionOutput"}}{{/capture}}
+        {{#capture "productUrl"}}https://{{ request.host }}{{ request.path }}{{/capture}}
+    	{
+        	"@type": "ListItem",
+            "position": {{ positionOutput }},
+            "name": "{{ productName }}",
+            "item": "{{ productUrl }}"
+        }
+        {{/if}}
+    ]
+}
+</script>
+
+
+{{/unless}}
+{{/unless}}
+

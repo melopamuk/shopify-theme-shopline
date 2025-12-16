@@ -1,0 +1,8 @@
+{{ assign 'liquid_video' external_video_tag media }}
+{{ assign 'video_url_split' split liquid_video 'src="' }}
+{{ assign 'video_url_split_rest' split video_url_split[1] '"' }}
+{{ assign 'src' video_url_split_rest[0] }}
+{{ assign 'video_with_empty_src' remove_first liquid_video src }}
+{{ assign 'data_src' append (append ' data-src="' src) '">' }}
+{{ assign 'video_tag' replace_first video_with_empty_src '>' data_src }}
+{{ video_tag }}

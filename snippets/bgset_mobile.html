@@ -1,0 +1,6 @@
+{{#if image}}
+    {{#if image.height > 180}}{{ img_url image '180x180' crop='center' }} 180w,{{/if}}
+    {{#if image.height > 360}}{{ img_url image '360x360' crop='center' }} 360w,{{/if}}
+    {{#if image.height > 412}}{{ img_url image '412x412' crop='center' }} 410w,{{/if}}
+    
+{{/if}}

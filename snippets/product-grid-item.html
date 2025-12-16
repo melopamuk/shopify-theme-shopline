@@ -1,0 +1,178 @@
+{{#unless image_sizes}}
+    {{ assign 'image_sizes' '100vw' }}
+{{/unless}}
+<div class="product js-product{{#if settings.product_grid_detail_style == 'hover'}} product--details-hover{{/if}}{{#unless product.available}} product--sold-out{{/unless}}{{#if product.compare_at_price > product.price and product.available}} product--sale{{/if}} product--{{#if settings.product_grid_image_size contains "crop"}}crop{{else if settings.product_grid_image_size contains "fit"}}fit{{else}}natural{{/if}} product--{{ settings.product_grid_align }}{{#if page == 'home'}} home-products__item{{/if}} ">
+
+    {{#if settings.product_grid_label}}
+
+        <!-- custom label -->
+        {{ assign 'custom_label' false }}
+        {{#for product.collections as |collection|}}
+            {{#if collection.title == collections[settings.product_grid_label_collection].title}}
+                {{ assign 'custom_label' true }}
+            {{/if}}
+        {{/for}}
+
+        <!-- new label -->
+        {{ assign 'new_label' false }}
+        {{ assign 'product_created_at' date product.created_at '%s' }}
+        {{ assign 'time_ago' divided_by (minus (date 'now' '%s') product_created_at) 86400 }}
+        {{#if time_ago < settings.product_grid_label_new_days}}
+           {{ assign 'new_label' true }}
+        {{/if}}
+
+        {{#if !product.available}}
+            <div class="product__label product__label--sold label label--light">
+                <p class="product__label-text label__text">{{ t 'products.product.sold_out' }}</p>
+            </div>
+        {{else if custom_label}}
+            <div class="product__label product__label--custom label label--brand">
+                <p class="product__label-text label__text">{{ settings.product_grid_label_title }}</p>
+            </div>
+        {{else if product.compare_at_price > product.price}}
+            <div class="product__label product__label--sale label label--brand">
+                {{#if settings.product_grid_label_sale_style == 'text'}}
+                    <p class="product__label-text label__text">{{ t 'products.product.on_sale' }}</p>
+                {{else}}
+                    <p class="product__label-text label__text">-{{ round (divided_by (times (minus product.compare_at_price product.price) 100.0) product.compare_at_price) }}%</p>
+                {{/if}}
+            </div>
+        {{else if new_label and settings.product_grid_label_new}}
+            <div class="product__label product__label--new label label--brand">
+                <p class="product__label-text label__text">{{ t 'products.product.new' }}</p>
+            </div>
+        {{/if}}
+
+    {{/if}}
+
+    <div class="product-top">
+      
+      
+        <a href="{{ product.url }}" class="product-link js-product-link{{#if page == 'home'}} home-products__link{{/if}}" title="{{ product.title }}" tabindex="-1">
+            <div class="product__media{{#if settings.product_grid_second_hover and product.media[1]}} product__media--hover{{/if}}">
+
+                
+                    {{#if settings.product_grid_image_size == 'natural'}}
+                        {{ assign 'product_ratio' 'custom' }}
+                    {{else if settings.product_grid_image_size == 'fit-square' or settings.product_grid_image_size == 'crop-square'}}
+                        {{ assign 'product_ratio' '1:1' }}
+                    {{else if settings.product_grid_image_size == 'fit-short' or settings.product_grid_image_size == 'crop-short'}}
+                        {{ assign 'product_ratio' '4:3' }}
+                    {{else if settings.product_grid_image_size == 'fit-tall' or settings.product_grid_image_size == 'crop-tall'}}
+                        {{ assign 'product_ratio' '2:3' }}
+                {{/if}}
+
+                <div class="o-ratio o-ratio--{{ product_ratio }}"{{#if settings.product_grid_image_size == 'natural'}} style="padding-bottom:{{ times (divided_by 1 product.featured_media.preview_image.aspect_ratio) 100 }}%;"{{/if}}>
+
+                    <div class="o-ratio__content">
+
+                        <div class="theme-spinner"></div>
+
+                        {{#if settings.product_grid_second_hover and product.media[1]}}
+                            <img
+                                class="product__img-hover"
+                                src="{{ img_url product.media[1].preview_image '300x' }}"
+                                srcset="
+                                    {{ img_url product.media[1].preview_image '180x' }} 180w {{ round (divided_by 180 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '360x' }} 360w {{ round (divided_by 360 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '540x' }} 540w {{ round (divided_by 540 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '720x' }} 720w {{ round (divided_by 720 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '900x' }} 900w {{ round (divided_by 900 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '1080x' }} 1080w {{ round (divided_by 1080 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '1296x' }} 1296w {{ round (divided_by 1296 product.media[1].preview_image.aspect_ratio) }}h,
+                                    {{ img_url product.media[1].preview_image '1512x' }} 1512w {{ round (divided_by 1512 product.media[1].preview_image.aspect_ratio) }}h
+                                "
+                                sizes="{{ image_sizes }}"
+                                width="300"
+                                height="{{ round (divided_by 300 product.media[1].preview_image.aspect_ratio) }}"
+                                alt="{{ escape product.media[1].preview_image.alt }}"
+                                loading="lazy"
+                            />
+                        {{/if}}
+
+                        {{ assign 'img_url' replace (img_url product.featured_media.preview_image.src '1x1') '_1x1.' '_{width}x.' }}
+                        <img
+                            class="product__img"
+                            src="{{ img_url product.featured_media.preview_image '300x' }}"
+                            srcset="
+                                {{ img_url product.featured_media.preview_image '180x' }} 180w {{ round (divided_by 180 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '360x' }} 360w {{ round (divided_by 360 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '540x' }} 540w {{ round (divided_by 540 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '720x' }} 720w {{ round (divided_by 720 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '900x' }} 900w {{ round (divided_by 900 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '1080x' }} 1080w {{ round (divided_by 1080 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '1296x' }} 1296w {{ round (divided_by 1296 product.featured_media.preview_image.aspect_ratio) }}h,
+                                {{ img_url product.featured_media.preview_image '1512x' }} 1512w {{ round (divided_by 1512 product.featured_media.preview_image.aspect_ratio) }}h
+                            "
+                            sizes="{{ image_sizes }}"
+                            width="300"
+                            height="{{ round (divided_by 300 product.featured_media.preview_image.aspect_ratio) }}"
+                            alt="{{ escape product.featured_media.preview_image.alt }}"
+                            loading="lazy"
+                        />
+                    </div>
+                </div>
+
+            </div>
+        </a>
+
+        {{#unless settings.product_grid_quick_buy == 'disabled'}}
+            <div class="product-btn product-btn--{{ settings.product_grid_quick_buy }}">
+                {{#if !product.available}}
+                    <a href="{{ within product.url collection }}" class="c-btn c-btn--full c-btn--light c-btn--small-tab product-btn__btn">{{ t 'products.product.sold_out' }}</a>
+                {{else if product.variants.size > 1}}
+                    <a href="{{ within product.url collection }}" class="c-btn c-btn--full c-btn--primary c-btn--arrow c-btn--small-tab product-btn__btn">{{ t 'products.product.select_options' }}</a>
+                {{else}}
+                    {{#form 'product' object=product class="js-product-form"}}
+                        <input type="hidden" name="id" value="{{ product.variants.first.id }}" />
+                        <button type="submit" name="add" class="c-btn c-btn--full c-btn--plus c-btn--primary c-btn--small-tab product-btn__btn js-product-add">
+                            <span class="js-product-add-text">{{ t 'products.product.add_to_cart' }}</span>
+                        </button>
+                    {{/form}}
+                {{/if}}
+            </div>
+        {{/unless}}
+    </div>
+      
+      
+    
+      <a href="{{ product.url }}" class="product-link js-product-link{{#if page == 'home'}} home-products__link{{/if}}" title="{{ product.title }}">
+        <div class="product__details">
+            <h3 class="product__title h4">{{ product.title }}</h3>
+
+            {{#if settings.product_grid_vendor}}
+                <h4 class="product__vendor h6">{{ product.vendor }}</h4>
+            {{/if}}
+
+            <div class="product__details__hover">
+                {{#if settings.product_grid_price}}
+
+
+
+  {{ snippet 'judgeme_widgets' widget_type='judgeme_preview_badge' concierge_install=true product=product }}
+
+<p class="product__price h5">
+                        {{ snippet 'product-price' product=product }}
+                    </p>
+                    {{#if product.available and product.selected_or_first_available_variant.unit_price_measurement}}
+                        <p class="product__unit-price">
+                            {{ snippet 'product-unit-price' product=product variant=product.selected_or_first_available_variant }}
+                        </p>
+                    {{/if}}
+                {{/if}}
+
+                {{#if settings.product_grid_swatch}}
+                    {{ snippet 'product-grid-swatch' product=product }}
+                {{/if}}
+
+                {{#if settings.product_reviews and settings.product_grid_reviews}}
+                    <div class="product__reviews">
+                        <span class="shopify-product-reviews-badge" data-id="{{ product.id }}"></span>
+                    </div>
+                {{/if}}
+            </div>
+
+        </div>
+    </a>
+
+</div>

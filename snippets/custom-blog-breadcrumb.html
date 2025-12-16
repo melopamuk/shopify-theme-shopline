@@ -1,0 +1,20 @@
+{{#if template == 'article'}}
+<div class="custom-breadcrumb-wrapper" style="margin-bottom: 30px;">
+  <nav class="breadcrumb breadcrumb--product-single breadcrumb--{{ section.settings.text_color }} u-text-center js-breadcrumb" role="navigation" aria-label="breadcrumbs">
+    <ul class="breadcrumb__items o-list-bare o-list-inline">
+      <li class="breadcrumb__item o-list-inline__item">
+        <a href="{{ routes.root_url }}" title="{{ t 'layout.navigation.home' }}" class="breadcrumb__link">{{ t 'layout.navigation.home' }}</a>
+      </li>
+      <li class="breadcrumb__item o-list-inline__item">
+        <a href="/pages/all-articles" class="breadcrumb__link">All Articles</a>
+      </li>
+      <li class="breadcrumb__item o-list-inline__item">
+        <a href="{{ blog.url }}" class="breadcrumb__link">{{ blog.title }}</a>
+      </li>
+      <li class="breadcrumb__item o-list-inline__item">
+        <span class="breadcrumb__link breadcrumb__link--current">{{ truncate article.title 35 }}</span>
+      </li>
+    </ul>
+  </nav>
+</div>
+{{/if}}

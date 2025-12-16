@@ -1,0 +1,45 @@
+{{#if includeHeader}}
+    <div class="section__title section__title--center" style="margin-top: 1rem;">
+        <h2 class="section__title-text h3">
+          Categories
+        </h2>
+    </div>
+{{/if}}
+<div class="o-layout o-layout--center">
+    {{#for linklists.blog-categories.links as |link|}}
+        {{ assign 'imageUrl' '' }}
+        {{#if link.title == 'Beer'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Beer_8e023477-eb91-44f8-9de2-7956a44493c7.jpg?v=1616676125' }}
+        {{else if link.title == 'Champagne'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Champagne_blog_category_image.jpg?v=1616768415' }}
+        {{else if link.title == 'Cocktail Recipes'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Cocktail_Recipes.jpg?v=1616676125' }}
+        {{else if link.title == 'News'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/News.jpg?v=1616676126' }}
+        {{else if link.title == 'Tequila'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Tequila.jpg?v=1616676126' }}
+        {{else if link.title == 'Whiskey'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Whiskey.jpg?v=1616676126' }}
+        {{else if link.title == 'Wine'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Wine_acb17569-1291-40f2-b9de-df4648a5c571.jpg?v=1616676126' }}
+        {{else if link.title == 'Vodka'}}
+        	{{ assign 'imageUrl' 'https://cdn.shopify.com/s/files/1/0523/7358/6089/files/Vodka.jpg?v=1620742016' }}
+        {{else}}
+        	{{ assign 'imageUrl' '' }}
+        {{/if}}
+
+        {{#if imageUrl != ''}}
+            <div class="o-layout__item u-1/1 u-1/4@tab">
+                <a href="{{ link.url }}" class="collection-list__link">
+                    <div class="collection-list__item">
+                      	<img class="collection-list__bg" src="{{ imageUrl }}" />
+                      	<div class="collection-list__overlay blog-list__overlay u-bg-cover u-bg-overlay"></div>
+                        <div class="collection-list__title u-flex u-flex--middle u-flex--center collection-list__title--border">
+                          	<h3 class="collection-list__title-text h2">{{ link.title }}</h3>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {{/if}}
+    {{/for}}
+</div>

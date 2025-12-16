@@ -1,0 +1,36 @@
+<div class="juice-map js-map">
+  <div class="juice-map__container">
+    <div id="map-home-1"
+      class="js-map-ids home-map__media-canvas juice-map__map-view"
+      data-map-id="map-home-1"
+      data-map-section="home"
+      data-map-address="522 N Central Ave #831 Phoenix Arizona 85004"
+      data-map-style="light"
+      data-map-pin="mapPinDark"
+    ></div>
+    <div class="juice-map__content">
+      <div class="juice-map__content__title" style="text-transform: uppercase;">
+        <span>Juicefly Vape</span>
+        <span>&</span>
+        <span>Tobacco Delivery</span>
+      </div>
+      <div class="juice-map__content__info">
+        <div class="juice-map__content__info__address">
+          <span>{{ shop.address.summary }}</span>
+          <a href="tel:+13103039769">+1 (310) 303-9769</a>
+          <a href="mailto:{{ shop.email }}">{{ shop.email }}</a>
+        </div>
+        <div class="juice-map__content__info__work-hours">
+          <span>Monday - Sunday 8am - 11pm</span>
+        </div>
+      </div>
+      <a href="https://maps.app.goo.gl/WCD9KyMnjEVwTUWL7" class="juice-map__content__directions">Get Directions</a>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+  theme.map = {
+      key: "AIzaSyBoWznDcBhlUCk-TpesQdJIoOwUihITZyk"
+  };
+  </script>

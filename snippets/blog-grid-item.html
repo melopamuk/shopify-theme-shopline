@@ -1,0 +1,97 @@
+
+    {{#if grid == 1}}
+        {{ assign 'sizes' '(min-width: 981px) 50vw, 100vw' }}
+    {{else if grid == 2}}
+        {{ assign 'sizes' '(min-width: 768px) 50vw, 100vw' }}
+    {{else if grid == 3}}
+        {{ assign 'sizes' '(min-width: 768px) 50vw, (min-width: 981px) 33vw, 100vw' }}
+{{/if}}
+<div class="blog{{#unless article.image}} blog--no-image{{/unless}}{{#unless show_date}} blog--no-date{{/unless}}">
+    {{#if article.image}}
+        <div class="blog__media-wrapper">
+            <a href="{{ article.url }}" class="home-blog__link blog-link">
+                <div class="blog__media">
+                    {{#if crop}}
+                        <img
+                            class="home-blog__media-img blog__img"
+                            src="{{ img_url article.image '360x200' crop='center' }}"
+                            srcset="
+                                {{ img_url article.image '360x200' crop='center' }} 360w 200h,
+                                {{ img_url article.image '540x300' crop='center' }} 540w 300h,
+                                {{ img_url article.image '720x400' crop='center' }} 720w 400h,
+                                {{ img_url article.image '900x500' crop='center' }} 900w 500h,
+                                {{ img_url article.image '1080x600' crop='center' }} 1080w 600h,
+                                {{ img_url article.image '1296x720' crop='center' }} 1296w 720h
+                            "
+                            sizes="{{ sizes }}"
+                            width="360"
+                            height="200"
+                            alt="{{ article.image.alt }}"
+                            loading="lazy"
+                        />
+                    {{else}}
+                        <img
+                            class="home-blog__media-img blog__img"
+                            src="{{ img_url article.image '360x' }}"
+                            srcset="
+                                {{ img_url article.image '360x' }} 360w {{ round (divided_by 360 article.image.aspect_ratio) }}h,
+                                {{ img_url article.image '540x' }} 540w {{ round (divided_by 540 article.image.aspect_ratio) }}h,
+                                {{ img_url article.image '720x' }} 720w {{ round (divided_by 720 article.image.aspect_ratio) }}h,
+                                {{ img_url article.image '900x' }} 900w {{ round (divided_by 900 article.image.aspect_ratio) }}h,
+                                {{ img_url article.image '1080x' }} 1080w {{ round (divided_by 1080 article.image.aspect_ratio) }}h,
+                                {{ img_url article.image '1296x' }} 1296w {{ round (divided_by 1296 article.image.aspect_ratio) }}h
+                            "
+                            sizes="{{ sizes }}"
+                            width="360"
+                            height="{{ round (divided_by 360 article.image.aspect_ratio) }}"
+                            alt="{{ article.image.alt }}"
+                            loading="lazy"
+                        />
+                    {{/if}}
+                </div>
+            </a>
+        </div>
+    {{/if}}
+
+    <div class="blog__details">
+        {{#if show_date}}
+            <div class="blog__date label label--brand">
+                <p class="blog__date-text label__text">{{ date article.published_at format='abbreviated_date' }}</p>
+            </div>
+        {{/if}}
+        <a href="{{ article.url }}" class="home-blog__link blog-link">
+            <h3 class="blog__title h4">{{ article.title }}</h3>
+        </a>
+        {{#if show_author}}
+            <div class="blog__author">
+                <p class="blog__author__text">{{ article.author }}</p>
+            </div>
+        {{/if}}
+        <div class="blog__text rte">
+            {{#if article.excerpt.size > 0}}
+                {{ strip_html article.excerpt }}
+            {{else}}
+                {{ truncate (strip_html article.content) 120 }}
+            {{/if}}
+        </div>
+
+        <div class="blog__meta">
+            {{#if article.comments_enabled? and show_comments}}
+                <div class="blog__meta-comment blog__meta__item">
+                    <a href="{{ article.comment_post_url }}" class="blog__meta-comment__link">
+                        <div class="blog__meta-comment__icon">
+                            <i class="icon icon--comment" aria-hidden="true"></i>
+                        </div>
+                        <span class="blog__meta-comment__link-text">{{ article.comments_count }}</span>
+                    </a>
+                </div>
+            {{/if}}
+
+            {{#if article.tags.size > 0 and show_tags}}
+                <div class="blog__meta-tags blog__meta__item">
+                    {{#for article.tags as |tag|}}<a href="{{ blog.url }}/tagged/{{ handle tag }}" class="blog__meta-tags__link">{{ tag }}</a>{{#unless forloop.last}} / {{/unless}}{{/for}}
+                </div>
+            {{/if}}
+        </div>
+    </div>
+</div>

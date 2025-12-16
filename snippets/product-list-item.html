@@ -1,0 +1,89 @@
+{{ assign 'collectionTitle' collection.title }}
+{{ assign 'collectionUrl' collection.url }}
+{{ assign 'collectionHandle' replace collectionUrl "/collections/" "" }}
+
+{{ assign 'price' product.price }}
+{{ assign 'compare_at_price' product.compare_at_price }}
+{{ assign 'in_stock' false }}
+{{#if product.first_available_variant}}
+  {{ assign 'price' product.first_available_variant.price }}
+  {{ assign 'compare_at_price' product.first_available_variant.compare_at_price }}
+  {{ assign 'in_stock' true }}
+{{/if}}
+
+<div
+  class="juice-product-list__item juice-product-list__item--single"
+  data-id="{{ product.first_available_variant.id }}"
+  data-index="{{ index }}"
+  data-product-handle="{{ product.handle }}"
+  data-product-title="{{ product.title }}"
+  data-product-vendor="{{ product.vendor }}"
+  data-product-type="{{ product.type }}"
+  data-product-list-id="{{ collectionHandle }}"
+  data-product-list-name="{{ collectionTitle }}"
+  data-product-variant="{{ product.first_available_variant.title }}"
+  data-product-price="{{ price }}"
+  data-in-stock="{{ in_stock }}">
+  <div style="position: absolute; top:0; left: 0; z-index: 9;"><div data-flair-product-badge data-product-id="{{ product.id }}"></div></div>
+  <a
+    href="{{ product.url }}"
+    class="juice-product-list__item__image-wrapper"
+    data-link="true">
+    <img
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+      data-src="{{ img_url product.media[0].preview_image '300x' }}"
+      alt="{{ product.title }}"
+      width="300"
+      height="{{ round (divided_by 300 product.media[0].preview_image.aspect_ratio) }}"
+      class="juice-product-list__item__image lazyload"
+      data-link="true">
+  </a>
+  <a
+    href="{{ product.url }}"
+    class="juice-product-list__item__title"
+    data-link="true">
+    {{ product.title }}
+  </a>
+  <a
+    href="{{ product.url }}"
+    class="juice-product-list__item__review"
+    data-link="true">
+    {{ snippet 'judgeme_widgets' widget_type='judgeme_preview_badge' concierge_install=false product=product }}
+  </a>
+  {{#if settings.global_discount_enabled}}
+    {{ assign 'discount_rate' minus 100 settings.global_discount_ratio }}
+    {{ assign 'discount_rate' times discount_rate 0.01 }}
+    {{ assign 'base_price' default compare_at_price price }}
+    {{ assign 'discount_price' times base_price discount_rate }}
+
+    <div class="juice-product-list__item__price">
+      <span class="juice-product-list__item__price__msrp">{{ money base_price }}</span>
+      <span class="juice-product-list__item__price__sale">{{ money discount_price }}</span>
+    </div>
+  {{else}}
+    <div class="juice-product-list__item__price">
+      {{#if compare_at_price}}
+        <span class="juice-product-list__item__price__msrp">{{ money compare_at_price }}</span>
+      {{/if}}
+      <span class="juice-product-list__item__price__sale">{{ money price }}</span>
+    </div>
+  {{/if}}
+  {{#if product.variants.size == 1}}
+    <button
+      type="button"
+      class="juice-product-list__item__cta juice-product-list__item__cta--single">
+      {{#if product.first_available_variant.available}}
+        Add To Cart
+      {{else}}
+        Sold Out
+      {{/if}}
+    </button>
+  {{else}}
+    <a
+      href="{{ product.url }}"
+      class="juice-product-list__item__cta"
+      data-link="true">
+      View Detail
+    </a>
+  {{/if}}
+</div>

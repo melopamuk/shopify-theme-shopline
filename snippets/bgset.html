@@ -1,0 +1,21 @@
+{{#if image}}
+    {{#if image.width > 180}}{{ img_url image '180x' }} 180w,{{/if}}
+    {{#if image.width > 360}}{{ img_url image '360x' }} 360w,{{/if}}
+    {{#if image.width > 540}}{{ img_url image '540x' }} 540w,{{/if}}
+    {{#if image.width > 720}}{{ img_url image '720x' }} 720w,{{/if}}
+    {{#if image.width > 900}}{{ img_url image '900x' }} 900w,{{/if}}
+    {{#if image.width > 1080}}{{ img_url image '1080x' }} 1080w,{{/if}}
+    {{#if image.width > 1296}}{{ img_url image '1296x' }} 1296w,{{/if}}
+    {{#if image.width > 1512}}{{ img_url image '1512x' }} 1512w,{{/if}}
+    {{#if image.width > 1728}}{{ img_url image '1728x' }} 1728w,{{/if}}
+    {{#if image.width > 1950}}{{ img_url image '1950x' }} 1950w,{{/if}}
+    {{#if image.width > 2100}}{{ img_url image '2100x' }} 2100w,{{/if}}
+    {{#if image.width > 2260}}{{ img_url image '2260x' }} 2260w,{{/if}}
+    {{#if image.width > 2450}}{{ img_url image '2450x' }} 2450w,{{/if}}
+    {{#if image.width > 2700}}{{ img_url image '2700x' }} 2700w,{{/if}}
+    {{#if image.width > 3000}}{{ img_url image '3000x' }} 3000w,{{/if}}
+    {{#if image.width > 3350}}{{ img_url image '3350x' }} 3350w,{{/if}}
+    {{#if image.width > 3750}}{{ img_url image '3750x' }} 3750w,{{/if}}
+    {{#if image.width > 4100}}{{ img_url image '4100x' }} 4100w,{{/if}}
+    {{ img_url image 'master' }} {{ image.width }}w
+{{/if}}

@@ -1,0 +1,148 @@
+<div class="juice-delivery-calculator">
+  <span class="juice-delivery-calculator__title">DELIVERY CALCULATOR</span>
+  <span class="juice-delivery-calculator__subtitle"
+    >Enter your zip code below to find out how to get delivery to your area.</span
+  >
+  <div class="juice-delivery-calculator__form o-layout o-layout--flush">
+    <div class="o-layout__item u-1/1 u-2/3@tab">
+      <input
+        id="juice-delivery-calculator-input"
+        class="newsletter__input"
+        type="text"
+        name="juice-delivery-calculator-input"
+        value=""
+        placeholder="Search zip codes..."
+        aria-label="Search"
+        autocomplete="off"
+      >
+    </div>
+    <div class="o-layout__item u-1/1 u-1/3@tab">
+      <button
+        type="button"
+        class="c-btn c-btn--full c-btn--primary c-btn--arrow"
+        id="delivery-calculator-search-button"
+      >
+        Search
+      </button>
+    </div>
+  </div>
+  <div id="juice-delivery-calculator-table-result" class="juice-delivery-calculator__results">
+    <table>
+      <thead>
+        <tr>
+          <th>Zip Code</th>
+          <th>Delivery Hours</th>
+          <th>ETA</th>
+          <th class="fee-table-align-right">Min. Order Amount</th>
+          <th class="fee-table-align-right">Fee</th>
+        </tr>
+      </thead>
+      <tbody id="juice-delivery-calculator-result-table-body"></tbody>
+    </table>
+  </div>
+  <div id="juice-delivery-calculator-filter-result"></div>
+</div>
+
+<script>
+  const feeTableBody = document.getElementById('juice-delivery-calculator-result-table-body');
+  const deliveryCalculatorInput = document.getElementById('juice-delivery-calculator-input');
+  const tableResult = document.getElementById('juice-delivery-calculator-table-result');
+  const filterResult = document.getElementById('juice-delivery-calculator-filter-result');
+
+  const deliveryInputDebounce = (callback, wait) => {
+    let timeoutId = null;
+
+    return(...args) => {
+      window.clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(() => {
+        callback.apply(null, args);
+      }, wait);
+    };
+  };
+
+  function parseFeeResultsHtml(zipQuery, result) {
+    if (result.length === 0) return [`
+      <tr>
+        <td colspan="5">"${zipQuery}" zip code not covered.</td>
+      </tr>
+    `, 0];
+    
+    const rowHtmlArray = result.map((item, rowIndex) => {
+      const even = rowIndex === 0 || rowIndex % 2 === 0;
+
+      if (item.type === 'delivery') {
+        const rowSpan = item.rates.length;
+
+        if (item.rates.length === 0) return '';
+  
+        const rateItemHtmlArray = item.rates.length > 1 ? item.rates.slice(1).map((rate) => `
+          <tr class="fee-table-row-${even ? 'even' : 'odd'}">
+            <td class="fee-table-align-right">${rate.minimumOrderAmount}</td>
+            <td class="fee-table-align-right">${rate.amountValue === 0 ? 'FREE' : rate.amount}</td>
+          </tr>
+        `) : [];
+    
+        const [firstRate] = item.rates;
+    
+        return `
+          <tr class="fee-table-row-${even ? 'even' : 'odd'}">
+            <td rowspan="${rowSpan}" class="fee-table-zip">${item.zip}</td>
+            <td rowspan="${rowSpan}">${item.deliveryHours}</td>
+            <td rowspan="${rowSpan}">${item.eta}</td>
+            <td class="fee-table-align-right">${firstRate.minimumOrderAmount}</td>
+            <td class="fee-table-align-right">${firstRate.amountValue === 0 ? 'FREE' : firstRate.amount}</td>
+          </tr>
+          ${rateItemHtmlArray.join('')}
+        `;
+      } else {
+        return `
+          <tr class="fee-table-row-${even ? 'even' : 'odd'}">
+            <td class="fee-table-zip">${item.zip}</td>
+            <td class="fee-table-align-right" colspan="4">Shipping is available to your address. Free Shipping to orders over $100.</td>
+          </tr>
+        `;
+      }
+    });
+
+    return [rowHtmlArray.join(''), rowHtmlArray.length];
+  }
+
+  const debouncedDeliveryInputHandler = deliveryInputDebounce(async (e) => {
+    const value = e.target.value.trim();
+    if (!value) {
+      const [html, count] = parseFeeResultsHtml('', []);
+      
+      tableResult.style.display = 'block';
+      feeTableBody.innerHTML = html;
+      filterResult.innerHTML = '';
+      filterResult.style.display = 'none';
+
+      if (!value || !count) {
+        tableResult.style.display = 'none';
+      }
+
+      return;
+    }
+
+    const response = fetch(`https://delivery-extensions.juicefly.io/api/delivery-calculator?zip=${value}`).then((response) => response.json()).then((json) => {
+      const [html, count] = parseFeeResultsHtml(value, json);
+    
+      tableResult.style.display = 'block';
+      feeTableBody.innerHTML = html;
+
+      if (filterResult && value !== '') {
+        filterResult.innerHTML = !count ? `No zip code found for '${value}' in covered areas.` : `Displaying ${count} zip codes.`;
+        filterResult.style.display = 'block';
+      } else {
+        filterResult.innerHTML = '';
+        filterResult.style.display = 'none';
+      }
+      
+      if (!value || !count) {
+        tableResult.style.display = 'none';
+      }
+    }).catch((error) => console.error(error));
+  }, 250);
+
+  if (deliveryCalculatorInput) deliveryCalculatorInput.addEventListener('input', debouncedDeliveryInputHandler);
+</script>

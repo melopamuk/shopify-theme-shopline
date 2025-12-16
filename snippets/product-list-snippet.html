@@ -1,0 +1,164 @@
+{{#if collection and collections[collection]}}
+  {{ assign 'selectedCollection' collections[collection] }}
+  {{ assign 'products' selectedCollection.products }}
+  {{ assign 'collectionTitle' selectedCollection.title }}
+  {{ assign 'collectionUrl' selectedCollection.url }}
+  {{ assign 'collectionHandle' replace collectionUrl "/collections/" "" }}
+
+  <style>
+    .juice-home-collection__list {
+      grid-template-rows: repeat(3, 387px) !important;
+    }
+    @media only screen and (min-width: 600px) {
+      .juice-home-collection__list {
+          grid-template-rows: repeat(2, 349px) !important;
+      }
+    }
+  
+    @media only screen and (min-width: 750px) {
+      .juice-home-collection__list {
+          grid-template-rows: repeat(2, 413px) !important;
+      }
+    }
+  
+    @media only screen and (min-width: 1200px) {
+      .juice-home-collection__list {
+          grid-template-rows: 336px !important;
+      }
+    }
+  </style>
+  
+  {{#if products.size >= 6}}
+    <section
+      class="section section--{{ collection }} juice-home-collection"
+      data-section-id="{{ collection }}"
+      data-section-type="home-product-list">
+      <div class="juice-home-collection__container">
+        <div class="juice-home-collection__title">{{ collectionTitle }}</div>
+        <div class="juice-home-collection__list">
+          {{#for products limit=6 as |product|}}
+          {{ assign 'price' product.price }}
+          {{ assign 'compare_at_price' product.compare_at_price }}
+          {{ assign 'in_stock' false }}
+          {{#if product.first_available_variant}}
+            {{ assign 'price' product.first_available_variant.price }}
+            {{ assign 'compare_at_price' product.first_available_variant.compare_at_price }}
+            {{ assign 'in_stock' true }}
+          {{/if}}
+
+            <div
+              class="juice-home-collection__list__item"
+              data-id="{{ product.first_available_variant.id }}"
+              data-index="{{ index }}"
+              data-product-handle="{{ product.handle }}"
+              data-product-title="{{ product.title }}"
+              data-product-vendor="{{ product.vendor }}"
+              data-product-type="{{ product.type }}"
+              data-product-list-id="{{ collectionHandle }}"
+              data-product-list-name="{{ collectionTitle }}"
+              data-product-variant="{{ product.first_available_variant.title }}"
+              data-product-price="{{ price }}"
+              data-in-stock="{{ in_stock }}">
+              <div data-flair-product-badge data-product-id={{ product.id }} data-layout="Overlay"></div>
+              <a
+                href="{{ product.url }}"
+                style="text-decoration: none;"
+                class="juice-home-collection__list__item__image-wrapper"
+                data-link="true">
+                <img
+                  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+                  data-src="{{ img_url product.media[0].preview_image '300x' }}"
+                  alt="{{ product.title }}"
+                  width="300"
+                  height="{{ round (divided_by 300 product.media[0].preview_image.aspect_ratio) }}"
+                  class="juice-home-collection__list__item__image lazyload"
+                  data-link="true">
+              </a>
+              <a
+                href="{{ product.url }}"
+                style="text-decoration: none;"
+                class="juice-home-collection__list__item__title"
+                data-link="true">
+                  {{ product.title }}
+              </a>
+              <a
+                href="{{ product.url }}"
+                class="juice-home-collection__list__item__review"
+                style="text-decoration: none;"
+                data-link="true">
+                  {{ snippet 'judgeme_widgets' widget_type='judgeme_preview_badge' concierge_install=false product=product }}
+              </a>
+              <div class="juice-home-collection__list__item__price">
+                {{#if compare_at_price}}
+                  <span class="juice-home-collection__list__item__price__msrp">{{ money compare_at_price }}</span>
+                {{/if}}
+                <a
+                  href="{{ product.url }}"
+                  class="juice-home-collection__list__item__price__sale"
+                  style="text-decoration: none;"
+                  data-link="true">
+                    {{ money price }}
+                </a>
+              </div>
+              {{#if product.variants.size == 1}}
+                <button
+                  type="button"
+                  class="juice-home-collection__list__item__cta juice-home-collection__list__item__cta--single">
+                  {{#if product.first_available_variant.available}}
+                    Add To Cart
+                  {{else}}
+                    Sold Out
+                  {{/if}}
+                </button>
+              {{else}}
+                <a
+                  href="{{ product.url }}"
+                  class="juice-home-collection__list__item__cta"
+                  style="text-decoration: none;"
+                  data-link="true">
+                    View Detail
+                </a>
+              {{/if}}
+            </div>
+          {{/for}}
+        </div>
+        <a href="{{ collectionUrl }}" style="text-decoration: none;" class="juice-home-collection__cta">
+          <span>View All</span>
+        </a>
+      </div>
+    </section>
+
+    <script>
+    if (window.dataLayer !== undefined) {
+      dataLayer.push({ ecommerce: null });
+      dataLayer.push({
+        event: "view_item_list",
+        ecommerce: {
+          item_list_id: "home__{{ collectionHandle }}",
+          item_list_name: "{{ replace collectionTitle '"' '\"' }}",
+          items: [
+            {{#for products limit=6 as |product|}}
+              {{ assign 'price' product.price }}
+              {{#if product.first_available_variant}}
+                {{ assign 'price' product.first_available_variant.price }}
+              {{/if}}
+
+              {
+                item_id: "{{ product.handle }}",
+                item_name: "{{ replace product.title '"' '\"' }}",
+                item_brand: "{{ replace product.vendor '"' '\"' }}",
+                item_category: "{{ product.type }}",
+                item_list_id: "home__{{ collectionHandle }}",
+                item_list_name: "{{ replace collectionTitle '"' '\"' }}",
+                item_variant: "{{ replace product.first_available_variant.title '"' '\"' }}",
+                price: Number(({{ price }} / 100).toFixed(2)),
+                quantity: 1
+              },
+            {{/for}}
+          ]
+        }
+      });
+    }
+    </script>
+  {{/if}}
+{{/if}}

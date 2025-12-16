@@ -1,0 +1,60 @@
+
+{{#if section.settings.display_faq}}
+  {{#if product}}
+    {{#if product.metafields.juicefly_products.faq.value and product.metafields.juicefly_products.faq.value.size > 0}}
+      <div class="juice-product-faq">
+        <h3 class="juice-product-faq__faq_title">Frequently Asked Questions</h3>
+        <div class="juice-product-faq__items">
+          {{#for product.metafields.juicefly_products.faq.value as |field|}}
+            {{#if field.question and field.answer}}
+              <div class="juice-product-faq__item">
+                <div class="juice-product-faq__item__header">
+                  <h4 class="juice-product-faq__item__header__text">
+                    {{ field.question }}
+                  </h4>
+                  <img
+                    src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAQAAAA3fa6RAAAADklEQVR42mNkAANGCAUAACMAA2w/AMgAAAAASUVORK5CYII="
+                    data-src="https://cdn.shopify.com/s/files/1/0523/7358/6089/files/juice_chevron_down_medium_8d04625f-48b7-49c4-97cb-dd0ec1e9cbd6.png?v=1624118417"
+                    alt=""
+                    width="15"
+                    height="8"
+                    class="juice-product-faq__item__header__handle lazyload"
+                  >
+                </div>
+                <div class="juice-product-faq__item__content">
+                  <p>{{ field.answer }}</p>
+                </div>
+              </div>
+            {{/if}}
+          {{/for}}
+        </div>
+      </div>
+
+      
+{{ assign 'yoast_seo_settings' default shop.metafields.yoast_seo.settings.value shop.metafields.yoast_seo.settings }}
+{{#if disabled_by_yoast_seo or yoast_seo_settings.schema.useTheme.schema or yoast_seo_settings.schema.useTheme.webpage}}
+<script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {{#for product.metafields.juicefly_products.faq.value as |field|}}
+            {{#if field.question and field.answer}}
+              {
+                "@type": "Question",
+                "name": "{{ replace field.question '"' '\"' }}",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "{{ field.answer }}"
+                }
+              }{{#unless forloop.last}},{{/unless}}
+            {{/if}}
+          {{/for}}
+        ]
+      }
+      
+</script>
+{{/if}}
+    {{/if}}
+  {{/if}}
+{{/if}}

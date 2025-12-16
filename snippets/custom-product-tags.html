@@ -1,0 +1,72 @@
+{{ assign 'selectedParentCollectionUrl' '' }}
+{{#for product.collections as |collection|}}
+	{{#if forloop.last}}
+		{{ assign 'selectedParentCollectionUrl' collection.url }}
+	{{/if}}
+{{/for}}
+
+<style>
+.product-tag-cell ul {
+	margin-bottom: 0;
+}
+</style>
+
+<div class="product-tags-wrapper">
+	{{#for product.metafields.custom as |field|}}
+		{{ assign 'metaKey' first field }}
+		{{ assign 'metaValue' last field }}
+		{{ assign 'parsedMetaKey' capitalize metaKey }}
+		{{ assign 'parsedMetaValue' metaValue }}
+		{{#if metaKey == 'brand_vape_tobacco_'}}
+			{{ assign 'parsedMetaKey' 'Brand' }}
+		{{else if metaKey == 'e_liquid_contents'}}
+			{{ assign 'parsedMetaKey' 'E-Liquid Contents' }}
+		{{else if metaKey == 'nicotine_level'}}
+			{{ assign 'parsedMetaKey' 'Nicotine Level' }}
+		{{else if metaKey == 'puffs_per_device'}}
+			{{ assign 'parsedMetaKey' 'Puffs Per Device' }}
+		{{else if metaKey == 'features_'}}
+			{{ assign 'parsedMetaKey' 'Features' }}
+			{{ assign 'parsedMetaValue' metafield_tag metaValue }}
+		{{/if}}
+		<div class="product-tags-row">
+			<div class="product-tag-cell">
+				<p>{{ parsedMetaKey }}</p>
+			</div>
+			<div class="product-tag-cell">
+				<a href="{{ selectedParentCollectionUrl }}?type=product&filter.p.m.custom.{{ metaKey }}={{ metaValue }}" rel="nofollow">{{ parsedMetaValue }}</a>
+			</div>
+		</div>
+	{{/for}}
+	
+	{{#for product.metafields.juicefly_custom as |field|}}
+		{{ assign 'metaKey' first field }}
+		{{ assign 'metaValue' last field }}
+		{{ assign 'parsedMetaKey' capitalize metaKey }}
+		{{#if metaKey == 'alcohol_value'}}
+			{{ assign 'parsedMetaKey' 'ABV' }}
+		{{else if metaKey == 'compatible_devices'}}
+			{{ assign 'parsedMetaKey' 'Compatible Devices' }}
+		{{else if metaKey == 'compatible_juice'}}
+			{{ assign 'parsedMetaKey' 'Compatible Juice' }}
+		{{else if metaKey == 'features_'}}
+			{{ assign 'parsedMetaKey' 'Features' }}
+		{{/if}}
+		{{ assign 'parsedMetaValue' metaValue }}
+		{{#if metaKey == 'alcohol_value'}}
+			{{ assign 'parsedMetaValue' append metaValue '%' }}
+		{{/if}}
+		<div class="product-tags-row">
+			<div class="product-tag-cell">
+				<p>{{ parsedMetaKey }}</p>
+			</div>
+			<div class="product-tag-cell">
+				{{#if metaKey == 'compatible_devices' or metaKey == 'compatible_juice' or metaKey == 'features_'}}
+					{{ metafield_tag metaValue }}
+				{{else}}
+					<a href="{{ selectedParentCollectionUrl }}?type=product&filter.p.m.juicefly_custom.{{ metaKey }}={{ metaValue }}" rel="nofollow">{{ parsedMetaValue }}</a>
+				{{/if}}
+			</div>
+		</div>
+	{{/for}}
+</div>

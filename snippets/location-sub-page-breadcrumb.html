@@ -1,0 +1,45 @@
+<div class="custom-breadcrumb-wrapper" style="margin-bottom: 8px;">
+  <nav class="breadcrumb breadcrumb--product-single breadcrumb--{{ section.settings.text_color }} u-text-center js-breadcrumb" role="navigation" aria-label="breadcrumbs">
+    <ul class="breadcrumb__items o-list-bare o-list-inline">
+      <li class="breadcrumb__item o-list-inline__item">
+        <a href="{{ routes.root_url }}" title="{{ t 'layout.navigation.home' }}" class="breadcrumb__link">{{ t 'layout.navigation.home' }}</a>
+      </li>
+      <li class="breadcrumb__item o-list-inline__item">
+        <a href="/pages/delivery" class="breadcrumb__link">Delivery</a>
+      </li>
+      <li class="breadcrumb__item o-list-inline__item">
+        <span class="breadcrumb__link breadcrumb__link--current">{{ truncate page.title 35 }}</span>
+      </li>
+    </ul>
+  </nav>
+</div>
+<script type="application/json">
+  {{#capture "positionOutput"}}{{/capture}}
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {{#capture "positionOutput"}}{{/capture}}
+      {
+        "@type": "ListItem",
+        "position": {{ positionOutput }},
+        "name": "{{ t 'layout.navigation.home' }}",
+        "item": "https://{{ request.host }}{{ routes.root_url }}"
+      },
+      {{#capture "positionOutput"}}{{/capture}}
+      {
+        "@type": "ListItem",
+        "position": {{ positionOutput }},
+        "name": "Delivery",
+        "item": "https://{{ request.host }}/pages/delivery"
+      },
+      {{#capture "positionOutput"}}{{/capture}}
+      {
+        "@type": "ListItem",
+        "position": {{ positionOutput }},
+        "name": "{{ page.title }}",
+        "item": "https://{{ request.host }}{{ request.path }}"
+      }
+    ]
+  }
+</script>
